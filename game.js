@@ -324,7 +324,7 @@ function init(){
     hb:{},dt:0,cz:{},lg:LGI(),gold:0,car:0,house:0,rt:0,pp:0,pa:0,ab:null,fr:[],co:[],
     pt:null,inl:null,dy:0,bh:[],yb:null,yi:0,dep:0,cdm:0,gv:0,lsy:{},ins:{},sm:{},
     medYear:0,healthIns:0,teachCount:0,hosp:null,hospCount:0,scholName:"",scholUni:"",scholStipend:0,
-    loans:[],crime:null,jail:null,birth:null,
+    loans:[],crime:null,jail:null,birth:null,jobBan:0,mhosp:null,mhospCount:0,surpriseCount:0,
     lf:{h:f?1:0,d:f?1:0,c:f?1:0},
     lfMult:{h:1,d:1,c:1},
     ad:0,ae:0,ct:[],exc:{},pe:0,usedNews:[],ach:[],
@@ -590,12 +590,33 @@ function checkMilestones(){
   });
 }
 
+function lineageSummary(a){
+  return [a.job,a.edu,"💰 "+a.wealth,a.spouse?("💍 "+a.spouse):"", "👶 "+BN(a.kids||0),
+    a.house?"🏠 အိမ်ရှိ":"",a.car?"🚗 ကားရှိ":"",a.bad?("⚠️ မှုခင်း "+BN(a.bad)):"",
+    (a.hb&&a.hb.length)?"🚬 "+a.hb.join("၊ "):"",(a.ach&&a.ach.length)?("🏅 "+BN(a.ach.length)):""].filter(Boolean).join(" · ");
+}
+function lineageTreeUI(){
+  let hist=(S.ancestors||[]).slice();
+  if((S.gen||1)<3&&hist.length<2)return "";
+  let cur={
+    nm:dispName(S.nm,S),a:S.a,y:S.y,by:S.y0||(S.birth&&S.birth.y)||S.y,gen:S.gen,cause:"လက်ရှိ မျိုးဆက်",
+    job:S.job?S.job.n:((S.lastJob&&S.lastJob.n)||"အလုပ်မရှိ"),
+    edu:S.deg?MJ[S.deg-1].n:(S.uni&&MJ[S.mj-1]?MJ[S.mj-1].n+" ကျောင်းသား":""),
+    wealth:K(NW(S)),house:!!S.house,car:!!S.car,kids:(S.kids||[]).length,
+    spouse:S.mar?"ရှိ":"မရှိ",ach:(S.ach||[]).slice(-3),bad:(S.c||0)+(S.k||0),
+    hb:Object.keys(S.hb||{}).filter(k=>S.hb[k]).map(k=>HB[k]&&HB[k][2]).filter(Boolean)
+  };
+  let list=hist.concat([cur]).slice(-8);
+  return `<div class="c lineage-tree"><b>🌳 မျိုးဆက် ${BN(S.gen)} — မိသားစုသစ်ပင်</b><small>မျိုးဆက် ၃ ကနေ စပြီး မိသားစုရဲ့ အတိတ်ကို ဒီပုံစံနဲ့ ပြပါတယ်။</small>`
+    +`<div class="tree-trunk">`+list.map((a,i)=>`<div class="tree-node ${i===list.length-1?"current":""}"><span class="tree-dot">${i===list.length-1?"✨":"🌿"}</span><div class="tree-body"><b>မျိုးဆက် ${BN(a.gen)} · ${a.nm}</b><small>${BN(a.by)}–${BN(a.y)} · အသက် ${BN(a.a)} · ${a.cause}</small><small>${lineageSummary(a)}</small></div></div>`).join("")+`</div></div>`;
+}
+
 function pf(){
   let d=document.createElement("div");d.id="md";d.onclick=e=>{if(e.target==d)d.remove()};
   let ed=S.deg?MJ[S.deg-1].n+" ဘွဲ့ရ":S.uni?MJ[S.mj-1].n+" ကျောင်းသား":S.dr?"ကျောင်းထွက်":S.mu?"အခြေခံပညာအောင်":"ကျောင်းသား/ကလေး";
   let unlocked=MILESTONES.filter(m=>(LIN.ach||[]).includes(m[0])||(S.ach||[]).includes(m[0]));
   let badgeHtml=unlocked.length?`<div class="c"><b>🏅 မျိုးဆက်အောင်မြင်မှုများ</b><div class="badge-grid">${unlocked.map(m=>`<span class="badge-pill">${m[1]}${m[3]?`<small>🎁 ${fmtReward(m[3])}</small>`:""}</span>`).join("")}</div></div>`:"";
-  d.innerHTML=`<div class="sh"><div style="text-align:center"><span class="profile-cart">${cart(150)}<span class="face-bubble"></span></span><br><b style="font-size:20px">${dispName(S.nm)}</b><br><small>မျိုးဆက် ${BN(S.gen)} · အသက် ${BN(S.a)} · ${BN(S.y)}</small></div><div class="c">${S.g?"အမျိုးသမီး":"အမျိုးသား"} · ${ETH[S.e]} · ${REL[S.r]} · ${ETH_WEAR[S.e]?ETH_WEAR[S.e].n:""}<br>${FAM[S.f]}အိမ်ထောင်စု · ${S.ab?S.ab.d+" (နိုင်ငံခြား)":(S.town||"")+" ("+RGN[S.rg]+")"}<br>ခက်ခဲမှု ${"⭐".repeat(S.d+1)}</div><div class="c">📚 ${ed}<br>💼 ${S.job?S.job.n:"အလုပ်မရှိ"}${S.role?" · "+S.role:""}<br>🎓 Scholarship: ${S.scholName?`${S.scholName}${S.scholUni?" · "+S.scholUni:""}${S.schol?` (${BN(S.scholLeft||0)} နှစ်ကျန်)`:""}`:(S.ab&&S.ab.sc?`${scholarInfo(S.ab.d).name} လျှောက်ထားနိုင်`:"မရှိသေး")}<br>🧘 ဒီနှစ် တရားထိုင် ${BN(S.medYear||0)}/၅<br>🗣️ အင်္ဂလိပ် ${S.lg?S.lg.EN.lv:0}<br>💰 ${S.a<16?"မိဘဆီက တောင်းသုံးရတယ်":K(S.m)}<br>🏠 ${S.house?"အိမ်ပိုင်ရှိ":"အိမ်မရှိ"} · 🚗 ${S.car?"ကားရှိ":"ကားမရှိ"} · 🥇 ${K(S.gold||0)}<br>💍 ${S.mar?"အိမ်ထောင်ရှိ":"လူပျို/အပျို"} · 👶 သားသမီး ${BN(S.kids.length)}</div>${badgeHtml}${(S.ancestors&&S.ancestors.length)?`<div class="c lineage"><b>🌳 မျိုးရိုးမှတ်တမ်း</b>`+S.ancestors.map(a=>`<div class="lg-row"><span>မျိုးဆက် ${BN(a.gen)} · ${a.nm}</span><small>${a.y} · အသက် ${a.a} · ${a.cause}</small></div>`).join("")+`</div>`:""}<div class="c"><small>${RG(S.y)}</small></div><button onclick="this.closest('#md').remove()">ပိတ်မယ်</button></div>`;
+  d.innerHTML=`<div class="sh"><div style="text-align:center"><span class="profile-cart">${cart(150)}<span class="face-bubble"></span></span><br><b style="font-size:20px">${dispName(S.nm)}</b><br><small>မျိုးဆက် ${BN(S.gen)} · အသက် ${BN(S.a)} · ${BN(S.y)}</small></div><div class="c">${S.g?"အမျိုးသမီး":"အမျိုးသား"} · ${ETH[S.e]} · ${REL[S.r]} · ${ETH_WEAR[S.e]?ETH_WEAR[S.e].n:""}<br>${FAM[S.f]}အိမ်ထောင်စု · ${S.ab?S.ab.d+" (နိုင်ငံခြား)":(S.town||"")+" ("+RGN[S.rg]+")"}<br>ခက်ခဲမှု ${"⭐".repeat(S.d+1)}</div><div class="c">📚 ${ed}<br>💼 ${S.job?S.job.n:"အလုပ်မရှိ"}${S.role?" · "+S.role:""}<br>🎓 Scholarship: ${S.scholName?`${S.scholName}${S.scholUni?" · "+S.scholUni:""}${S.schol?` (${BN(S.scholLeft||0)} နှစ်ကျန်)`:""}`:(S.ab&&S.ab.sc?`${scholarInfo(S.ab.d).name} လျှောက်ထားနိုင်`:"မရှိသေး")}<br>🧘 ဒီနှစ် တရားထိုင် ${BN(S.medYear||0)}/၅<br>🗣️ အင်္ဂလိပ် ${S.lg?S.lg.EN.lv:0}<br>💰 ${S.a<16?"မိဘဆီက တောင်းသုံးရတယ်":K(S.m)}<br>🏠 ${S.house?"အိမ်ပိုင်ရှိ":"အိမ်မရှိ"} · 🚗 ${S.car?"ကားရှိ":"ကားမရှိ"} · 🥇 ${K(S.gold||0)}<br>💍 ${S.mar?"အိမ်ထောင်ရှိ":"လူပျို/အပျို"} · 👶 သားသမီး ${BN(S.kids.length)}</div>${badgeHtml}${lineageTreeUI()}<div class="c"><small>${RG(S.y)}</small></div><button onclick="this.closest('#md').remove()">ပိတ်မယ်</button></div>`;
   document.body.appendChild(d);updateFace();
 }
 
@@ -644,6 +665,11 @@ function settingsUI(){
 function quickDo(fn){let d=document.getElementById("md");if(d)d.remove();fn()}
 function quickActs(){
   if(!S)return;
+  if(S.mhosp&&S.mhosp.left>0){
+    return sheet(`<b>🏚️ စိတ်ရောဂါကုမှာ လုပ်ဆောင်ချက်</b><small>ဒီနှစ် လှုပ်ရှားမှု ${BN(S.T)}/၅ · ကုသမှု ${BN(S.mhosp.left)} နှစ်ကျန်</small>`
+      +MENTAL_ACTS.map((x,i)=>`<button onclick="quickDo(()=>mentalAct(${i}))" ${S.T<=0?"disabled":""}>${x[0]}</button>`).join("")
+      +`<button class="pri" onclick="quickDo(()=>next())">⏭ နောက်တစ်နှစ် ကုန်ဆုံးစေမယ်</button>`);
+  }
   if(S.jail&&S.jail.left>0){
     return sheet(`<b>🚔 ထောင်ထဲက လှုပ်ရှားမှု</b><small>ထောင်မှာ ဒီလေးပဲ လုပ်လို့ရပါတယ်။</small>`
       +PRISON_ACTS.map((x,i)=>`<button onclick="quickDo(()=>prisonAct(${i}))" ${S.T<=0?"disabled":""}>${x[0]}</button>`).join("")
@@ -654,15 +680,20 @@ function quickActs(){
     +`<button class="pri" onclick="quickDo(()=>{TB=2;AV='main';AM=-1;view(1)})">လှုပ်ရှားမှု အားလုံး ကြည့်မယ် ›</button>`);
 }
 function setViewMode(mode){
-  let stark=mode==="prison"||mode==="hospital";
+  let stark=mode==="prison"||mode==="hospital"||mode==="mental";
   document.body.classList.toggle("mode-prison",mode==="prison");
   document.body.classList.toggle("mode-hospital",mode==="hospital");
+  document.body.classList.toggle("mode-mental",mode==="mental");
   $("tb").style.display=stark?"none":"";
   $("dk").style.display=stark?"none":"flex";
 }
 function view(an){
   if(S)ensureGameplayState();
   bars();
+  if(S&&!S.end&&S.mhosp&&S.mhosp.left>0){
+    setViewMode("mental");
+    $("ct").innerHTML=mentalUI();if(an)$("ct").scrollTop=0;sv();return;
+  }
   if(S&&!S.end&&S.hosp&&S.hosp.left>0){
     setViewMode("hospital");
     $("ct").innerHTML=hospitalUI();if(an)$("ct").scrollTop=0;sv();return;
@@ -684,7 +715,7 @@ function view(an){
 }
 
 function dock(){
-  let hint=S.jail&&S.jail.left>0?"ထောင်မှာ အချိန်ကုန်ဆုံးဖို့ နှိပ်ပါ":S.ev?"ဖြစ်လာတဲ့ကိစ္စကို အရင်ဆုံးဖြတ်ပါ":S.end?"ဘဝ ပြီးဆုံးသွားပြီ":"လှုပ်ရှားမှု အမှတ်သုံးပြီးရင် အသက် +၁ နှိပ်ပါ";
+  let hint=S.mhosp&&S.mhosp.left>0?"စိတ်ရောဂါကုမှာ အချိန်ကုန်ဆုံးဖို့ နှိပ်ပါ":S.jail&&S.jail.left>0?"ထောင်မှာ အချိန်ကုန်ဆုံးဖို့ နှိပ်ပါ":S.ev?"ဖြစ်လာတဲ့ကိစ္စကို အရင်ဆုံးဖြတ်ပါ":S.end?"ဘဝ ပြီးဆုံးသွားပြီ":"လှုပ်ရှားမှု အမှတ်သုံးပြီးရင် အသက် +၁ နှိပ်ပါ";
   $("dk").innerHTML=`<div class="dk-info"><b>ဒီနှစ် လှုပ်ရှားမှု ${BN(S.T)}/၅</b><small>${hint}</small></div><button class="dk-act home" onclick="goLifestyle()" title="နေထိုင်မှု စီမံခန့်ခွဲမယ်">🏠<small>နေထိုင်မှု</small></button><button class="dk-act" onclick="quickActs()" title="မြန်မြန်လှုပ်ရှားမယ်">⚡<small>လှုပ်ရှားမှု</small></button><button class="ag" ${S.ev||S.end?"disabled":""} onclick="next()" title="နောက်တစ်နှစ်သို့">+<small>အသက်</small></button>`;
 }
 
@@ -764,7 +795,7 @@ function heirButtons(){
   let ok=S.kids.map((k,i)=>[k,i]).filter(x=>x[0].rel>80);
   return (ok.length
     ?ok.map(x=>`<button class="pri" onclick="hr(${x[1]})">▶ ဆက်ခံသူ - ${x[0].n} အဖြစ် ဆက်ကစားမယ် (အသက် ${BN(S.y-x[0].by)} · ❤️${Math.round(x[0].rel)}%)</button>`).join("")
-    :'<button class="pri" onclick="start()">↺ ဆက်ခံသူမရှိပါ · ၁၉၂၀ ကနေ ပြန်စမယ်</button>')
+    :'<button class="pri" onclick="restartGeneration()">↺ ဆက်ခံသူမရှိပါ · မျိုးဆက်သစ်အဖြစ် ပြန်စမယ်</button>')
     +`<button class="pri lineage-restart" onclick="restartGeneration()">🌱 ဒီမိသားစုရဲ့ မွေးနှစ်ကနေ မျိုးဆက်သစ် ပြန်စမယ် (မျိုးရိုးမှတ်တမ်း ကျန်မယ်)</button>`;
 }
 function showEndPopup(){
@@ -931,7 +962,7 @@ function acts(){
   if(AM==7)return lfui();
   if(AM<0)return `<div class="c"><small>ကိုယ့်အသက်နဲ့ လိုက်တဲ့ လုပ်ဆောင်ချက်တွေပဲ ပေါ်မယ် · ကျန်အမှတ်က အောက်က တန်းစဉ်မှာ ပြထားတယ်</small></div>`+
     (S.a>=6?'<button class="city-category pri" onclick="AM=CITY_ACT_CATEGORY;view(1)">🎮 မြို့ mini games · အသက်အလိုက် ပွဲများ ›</button>':"")+
-    ACT.map((c,i)=>(i==3?S.a>=10:c[2].some(x=>S.a>=x[2]))&&(!c[1].startsWith("NUG")||(S.y>=2021&&S.y<=2029))?`<button onclick="AM=${i};view()">${c[0]} ${c[1]} ›</button>`:"").join("");
+    ACT.map((c,i)=>(i==3?S.a>=10:c[2].some(x=>S.a>=x[2]))&&(!c[1].startsWith("NUG")||(S.y>=2021&&S.y<=2029))?`<button onclick="AM=${i};view()">${c[0]} ${c[1]} ›</button>`:"").join("")+crimeUI();
   let c=ACT[AM];
   return `<button onclick="AM=-1;view()">‹ နောက်သို့</button><div class="c"><b>${c[0]} ${c[1]}</b></div>`+c[2].map((x,j)=>{
     if(S.a<x[2])return "";
@@ -1088,7 +1119,7 @@ function sett(){
     +`<div class="c">အသံအတိုးအကျယ် <input type="range" min="0" max="100" value="${Math.round(MV*100)}" oninput="vol(this.value)" style="width:75%"></div>`
     +`<button onclick="SO=!SO;view()">${SO?"🔔 Sound Effect ပိတ်မယ်":"🔕 Sound Effect ဖွင့်မယ်"}</button>`
     +`<button class="pri" onclick="inst()">📲 ဖုန်းထဲ ထည့်သွင်းမယ်</button>`
-    +`<button onclick="start()">🆕 ဂိမ်းအသစ် (၁၉၂၀ ကနေ)</button>`
+    +`<button onclick="S&&S.end?restartGeneration():start()">🆕 မျိုးဆက်သစ် / ဂိမ်းအသစ်</button>`
     +`<button class="pri report-dev" onclick="openDeveloperReport()">📮 Developer ကို အကြောင်းကြားမယ် (Bug / အကြံပြုချက်)</button>`+RULES;
 }
 
@@ -1283,6 +1314,7 @@ function isSeniorArtJob(jIdx){
 
 function jobUI(){
   let a=S.a;
+  if(S.jobBan)return `<div class="c r">🚫 စိတ်ရောဂါကု/မိမိကိုယ်ကို ထိခိုက်စေမှုအပြီး အလုပ်အသစ် လျှောက်ခွင့် မရတော့ပါ။</div>`;
   if(a<16)return `<div class="c">အသက် ၁၆ နှစ်ကျော်မှ အချိန်ပိုင်း/အလုပ်သင်၊ ၁၈ နှစ်ကျော်မှ အမြဲတမ်းအလုပ် လုပ်လို့ရမယ်။</div>`;
   if(S.job)return `<div class="c">လက်ရှိအလုပ် - ${S.job.n}<br><small>အလုပ်ပြောင်းချင်ရင် အရင်ထွက်ပြီးမှ လျှောက်ပါ။</small></div>`;
   let isRetired=a>=60;
@@ -1323,6 +1355,143 @@ function foreignUI(){
 const ppv=()=>S.pp&&S.y<S.pe;
 function pp2(){if(S.m<60)return alert("ငွေမလောက်ဘူး");mv(-60,"ပတ်စပို့ သက်တမ်းတိုးခ");S.pe=S.y+5;sfx("good");lg("🛂 ပတ်စပို့ သက်တမ်း ၅ နှစ် တိုးပြီးသွားပြီ။");view()}
 
+function askUsed(k){
+  let j=S.job;if(!j)return false;
+  j.asks=j.asks||{};
+  if(j.asks[k]===S.y){alert("ဒီနှစ်မှာ တောင်းပြီးသား ဖြစ်ပါတယ်။ နောက်နှစ်မှ ထပ်တောင်းပါ။");return true}
+  j.asks[k]=S.y;return false;
+}
+function studentStudyGroup(){
+  if(S.a<6)return alert("ကျောင်းသားအုပ်စု လုပ်ဆောင်ချက်က အသက် ၆ နှစ်ကနေ ရပါတယ်။");
+  use(()=>({w:3,s:1,f:1}),"🎓 စာလေ့လာအုပ်စုနဲ့ ပြင်ဆင်မယ်");
+}
+function studentTutor(){
+  if(S.a<16)return alert("အသက် ၁၆ နှစ်ပြည့်မှ သင်ပေးလို့ရပါတယ်။");
+  use(()=>({m:Math.round(220*EM()),w:1,s:2,f:1}),"🎓 ငယ်ကျောင်းသားကို ကျူရှင်လုပ်ပေးမယ်");
+}
+function studentClub(){
+  use(()=>({s:3,l:1,f:2}),"🎓 ကျောင်းကလပ်/လူမှုရေး လှုပ်ရှားမှု လုပ်မယ်");
+}
+function requestRaise(){
+  let j=S.job;if(!j||j.b)return alert("အလုပ်သမားအနေနဲ့ပဲ လစာတိုး တောင်းလို့ရပါတယ်။");
+  if(S.T<=0)return noTurns();if(askUsed("raise"))return;
+  use(()=>{
+    let rel=S.co.length?S.co.reduce((a,x)=>a+x.rel,0)/S.co.length:50;
+    let chance=Math.max(5,Math.min(80,18+j.p*6+S.w*.25+(rel-50)*.3));
+    if(R(100)<chance){
+      let inc=Math.max(60,Math.round(j.s*(.08+R(7)/100)));
+      j.s+=inc;j.p=0;sfx("cash");
+      lg(`💰 လစာတိုးရပြီ - တစ်နှစ်လျှင် ${K(inc*12*EM())} ပိုရမယ်။`,"r");
+      return {s:3,f:1};
+    }
+    sfx("bad");lg("📉 လစာတိုး ငြင်းခံရတယ်။ နောက်နှစ် ပိုကြိုးစားဖို့ လိုပါတယ်။","r");
+    return {s:-4,h:-1};
+  },"💼 လစာတိုး တောင်းမယ်");
+}
+function requestAllowance(){
+  let j=S.job;if(!j||j.b)return alert("အလုပ်သမားအနေနဲ့ပဲ ထောက်ပံ့ကြေး တောင်းလို့ရပါတယ်။");
+  if(S.T<=0)return noTurns();if(askUsed("allowance"))return;
+  use(()=>{
+    let chance=Math.max(5,Math.min(75,24+j.p*4+S.w*.2+(S.fm||0)*.1+(S.deg?8:0)));
+    if(R(100)<chance){
+      let amt=Math.round(j.s*EM()*(1+R(3)));
+      sfx("cash");lg(`🧾 ခရီးစရိတ်/ထောက်ပံ့ကြေး ${K(amt)} ရလိုက်တယ်။`,"r");
+      return {m:amt,s:3,f:1};
+    }
+    sfx("bad");lg("🧾 ထောက်ပံ့ကြေး တောင်းတာ ငြင်းခံရတယ်။","r");
+    return {s:-3};
+  },"💼 ခရီးစရိတ်/ထောက်ပံ့ကြေး တောင်းမယ်");
+}
+function requestPromotion(){
+  let j=S.job;if(!j||j.b)return alert("ရာထူးတိုးကို အလုပ်သမားအနေနဲ့ပဲ တောင်းလို့ရပါတယ်။");
+  if(j.cid===undefined||j.cid<0)return alert("ရာထူးအဆင့်စနစ်ရှိတဲ့ ဌာနမှာပဲ တောင်းလို့ရပါတယ်။");
+  let mx=CAR[j.cid][1].split("|").length-1;
+  if((j.lvl||0)>=mx)return alert("အဆင့်အမြင့်ဆုံး ရောက်ပြီးသားပါ။");
+  if((j.y||0)<1)return alert("အနည်းဆုံး တစ်နှစ် အလုပ်လုပ်ပြီးမှ တောင်းပါ။");
+  if(S.T<=0)return noTurns();if(askUsed("promotion"))return;
+  use(()=>{
+    let rel=S.co.length?S.co.reduce((a,x)=>a+x.rel,0)/S.co.length:50;
+    let chance=Math.max(5,Math.min(75,12+j.p*8+S.w*.18+S.ad*2+(rel>=60?12:0)+(S.deg?10:0)));
+    if(R(100)<chance){
+      j.lvl=(j.lvl||0)+1;j.y=0;j.p=0;
+      j.s=Math.round(pay(j.cid,j.lvl)*(j.abroad&&S.ab?S.ab.mu*.85:1));
+      j.n=(j.abroad&&S.ab?S.ab.d+" - ":"")+jn(j.cid,j.lvl);
+      if(CAR[j.cid][6]&&S.fm===null)S.fm=20;
+      syncDoctorTitle();sfx("levelup");
+      lg(`📈 ရာထူးတိုးရပြီ → ${j.n}`,"r");
+      return {s:5,f:2,w:1};
+    }
+    j.p=Math.max(0,(j.p||0)-1);
+    sfx("bad");lg("📉 ရာထူးတိုး မရသေးဘူး။ လုပ်ငန်းခေါ်ဆိုမှု တစ်ခု လျော့သွားတယ်။","r");
+    return {s:-5,h:-1};
+  },"📈 ရာထူးတိုး တောင်းမယ်");
+}
+function corruptDeal(){
+  let j=S.job;if(!j||j.b)return alert("အလုပ်သမားအနေနဲ့ပဲ လာဘ်ယူအခွင့်အရေး ရပါတယ်။");
+  if(S.T<=0)return noTurns();if(askUsed("corrupt"))return;
+  use(()=>{
+    let ok=R(100)<Math.min(70,30+S.w*.2+j.p*3);
+    S.c=(S.c||0)+1;S.badHistory=(S.badHistory||0)+1;
+    if(ok){
+      let gain=Math.round(j.s*EM()*(1.2+R(8)/10));
+      sfx("cash");lg(`🕳️ လာဘ်ယူလိုက်မယ် ${K(gain)}။ မှတ်တမ်းမှာ ကျန်နေမယ်။`,"r");
+      return {m:gain,f:-8,s:-2};
+    }
+    sfx("bad");lg("🚓 လာဘ်ယူတာ မိသွားတယ်။ ငွေပြန်ဆပ်ရပြီး ဂုဏ်သိက္ခာ ကျသွားတယ်။","r");
+    return {m:-Math.round(j.s*EM()),s:-6,f:-10};
+  },"🕳️ လာဘ်ယူမယ် (အဂတိ)");
+}
+function situationActionUI(){
+  let btn=[],role=[];
+  if(S.uni||S.ae||(S.a>=6&&!S.mu&&!S.dr)){
+    role.push("🎓 ကျောင်းသား");
+    btn.push(["📖 စာလေ့လာအုပ်စု","studentStudyGroup()"]);
+    btn.push(["🧑‍🏫 ငယ်ကျောင်းသားကို ကျူရှင်လုပ်ပေးမယ်","studentTutor()"]);
+    btn.push(["🎊 ကျောင်းကလပ်/လူမှုရေး","studentClub()"]);
+  }
+  if(S.job&&!S.job.b){
+    role.push("💼 အလုပ်သမား");
+    btn.push(["💰 လစာတိုး တောင်းမယ်","requestRaise()"]);
+    btn.push(["🧾 ထောက်ပံ့ကြေး တောင်းမယ်","requestAllowance()"]);
+    btn.push(["📈 ရာထူးတိုး တောင်းမယ်","requestPromotion()"]);
+    btn.push(["🕳️ လာဘ်ယူမယ်","corruptDeal()"]);
+  }
+  if(S.job&&S.job.b){
+    role.push("🏪 လုပ်ငန်းရှင်");
+    btn.push(["📦 ကုန်ပြန်ဖြည့်မယ်","stage3Biz('stock')"]);
+    btn.push(["⭐ အရည်အသွေး မြှင့်မယ်","stage3Biz('quality')"]);
+    btn.push(["📣 ကြော်ငြာမယ်","stage3Biz('marketing')"]);
+    btn.push(["👥 ဝန်ထမ်းခန့်မယ်","stage3Biz('staff')"]);
+    btn.push(["📊 ဈေးကွက် သုတေသန","stage3Biz('research')"]);
+    btn.push(["🚀 အထူးရောင်းအား","stage3Biz('launch')"]);
+  }
+  if(!btn.length)return "";
+  return `<div class="c situation-card"><b>📌 ${role.join(" · ")} — လက်ရှိ အခြေအနေ</b><small>ဒီအခြေအနေမှာ လုပ်လို့ရတာတွေကို ဒီနေရာကနေ ရွေးပါ။</small></div>`
+    +btn.map(x=>`<button ${S.T<=0?"disabled":""} onclick="${x[1]}">${x[0]}</button>`).join("");
+}
+const SURPRISES=[
+  {label:"🎁 လမ်းဘေးက လက်ဆော့ထုပ်",desc:"ဘယ်သူ့မှ မမှတ်မိတဲ့ လက်ဆော့ထုပ်လေး ပေါ်လာတယ်။",fx:{h:2,s:2,m:-60},snd:"funny",face:"happy"},
+  {label:"🐣 ကြက်ဥကနေ ကြက်ငယ်ထွက်လာ",desc:"မျက်နှာက တည်ငြိမ်လိုက်တာနဲ့ ရယ်ချင်လာတယ်။",fx:{s:4,l:1},snd:"laugh",face:"happy"},
+  {label:"📮 မမျှော်လင့်ထားတဲ့ ပြန်ငွေ",desc:"ဟောင်းနေတဲ့ အကောင့်ထဲက ငွေပြန်ရောက်လာတယ်။",fx:{m:450,s:2},snd:"cash",face:"proud"},
+  {label:"🍜 ဆိုင်ရှင်က အပိုထမင်းပေး",desc:"\"နေ့က မကောင်းရင် ထမင်းက ကောင်းရမယ်\" တဲ့။",fx:{h:3,m:-40,s:1},snd:"clap",face:"happy"},
+  {label:"🎵 ရေဒီယိုက ကိုယ်ကြိုက်တဲ့သီချင်း",desc:"ရုတ်တရက် စိတ်က ပေါ့သွားတယ်။",fx:{s:4,w:1},snd:"good",face:"proud"},
+  {label:"🪙 ဒင်္ဂါးဟောင်းတစ်ပြား",desc:"အဘိုးဆီက ကျန်ခဲ့တဲ့ ဒင်္ဂါးလေး ပြန်တွေ့တယ်။",fx:{m:180,l:2},snd:"cash",face:"proud"},
+  {label:"🌧️ မိုးရွာလို့ ရေခဲမုန့်ဆိုင်ထဲ ပြေးဝင်",desc:"မိုးက ရေခဲမုန့်အရသာကို ပိုကောင်းစေတယ်။",fx:{m:-90,s:3,h:-1},snd:"funny",face:"happy"},
+  {label:"🧓 အဘွားက ပုံပြောင်းပြောပြ",desc:"ငယ်ဘဝက ရယ်စရာအမှတ်တရ ပြန်ပေါ်လာတယ်။",fx:{w:2,f:2,s:2},snd:"clap",face:"calm"}
+];
+function surpriseUI(){
+  let n=S.surpriseCount||0;
+  return `<div class="c surprise-card"><b>🎁 ဒီနှစ်ရဲ့ အံ့အားသင့်စရာ</b><small>${n?("ဒီဘဝမှာ "+BN(n)+" ကြိမ် ဖွင့်ပြီးပြီ"):"တစ်ကြိမ် ဖွင့်ကြည့်ပါ"}</small><button onclick="surpriseMe()" ${S.T<=0?"disabled":""}>✨ ဖွင့်မယ်</button></div>`;
+}
+function surpriseMe(){
+  if(S.T<=0)return noTurns();
+  let x=SURPRISES[R(SURPRISES.length)];
+  S.surpriseCount=(S.surpriseCount||0)+1;
+  use(x.fx,x.label,false,"အံ့အားသင့်စရာ");
+  sfx(x.snd||"funny");reactFace(x.face||"happy","✨");
+  showInfoPopup("🎁 Surprise!",`<b>${x.label}</b><br><br><small>${x.desc}</small>`,false);
+}
+
 function t3(){
   let a=S.a,h='<div class="c"><b>အခြေအနေ</b><br>';
   if(a>=6&&!S.mu&&!S.dr)h+=`ကျောင်းသား - ${S.mf?"စာမေးပွဲ ပြန်ဖြေဖို့ ပြင်နေတယ်":"အတန်း "+BN(Math.min(a-5,S.sys))}${S.st?" · "+(S.st=="s"?"သိပ္ပံတွဲ":"ဝိဇ္ဇာတွဲ"):""}`;
@@ -1330,7 +1499,7 @@ function t3(){
   else h+=S.deg?"ဘွဲ့ရ - "+MJ[S.deg-1].n:S.dr?"ကျောင်းထွက်":S.mu?"ဆယ်တန်း/ဆယ့်နှစ်တန်းအောင်":"ကလေးဘဝ";
   if(S.ae){let c=S.ae.k=="a"?ADV[S.ae.i]:CERTS[S.ae.i];h+=`<br>📚 ${c[0]} (${BN(S.ae.n)}/${BN(c[1])} နှစ်)`}
   h+=`<br>💼 ${S.job?S.job.n+(S.job.b?"":" ("+K(S.job.s*EM())+"/နှစ်)"):"အလုပ်မရှိ"}${S.ab?"<br>🌏 "+S.ab.d+"မှာ ရောက်နေတယ်":""}</div>`;
-  if(TV=="")return h+(a>=6&&!S.mu&&!S.dr?["စာကြိုးစားမယ်","ကျူရှင်တက်မယ် (-၂သိန်း)","ကျောင်းပြင်ပ လှုပ်ရှားမယ်","ကျောင်းထွက်မယ်"].concat(S.mf?["စာမေးပွဲ ပြန်ဖြေမယ် (နောက်နှစ်)"]:[]).map(x=>`<button onclick='sch("${x}")'>${x}</button>`).join(""):S.uni?["စာကြိုးစားမယ်","အလုပ်သင်လုပ်မယ် (+၃သိန်း)","ကလပ်/လူမှုရေး လုပ်မယ်","စာမေးပွဲမှာ လာဘ်ပေးမယ်"].map((x,i)=>`<button onclick="un(${i})">${x}</button>`).join(""):"" )+(S.dr&&!S.mu&&a<=30?`<button onclick="reschool()">📚 ကျောင်းပြန်တက်မယ်</button>`:"")+(S.job?`<button onclick="jw(0)">အလုပ်ကြိုးစားမယ်</button><button onclick="jw(1)">အလုပ်ထွက်မယ်</button>`:"")+`<button class="pri" onclick="TV='edu';view(1)">🎓 ပညာရေး ›</button><button class="pri" onclick="TV='job';view(1)">💼 အလုပ်အကိုင် ›</button><button class="pri" onclick="TV='abr';view(1)">✈️ နိုင်ငံခြား ›</button>`;
+  if(TV=="")return h+(a>=6&&!S.mu&&!S.dr?["စာကြိုးစားမယ်","ကျူရှင်တက်မယ် (-၂သိန်း)","ကျောင်းပြင်ပ လှုပ်ရှားမယ်","ကျောင်းထွက်မယ်"].concat(S.mf?["စာမေးပွဲ ပြန်ဖြေမယ် (နောက်နှစ်)"]:[]).map(x=>`<button onclick='sch("${x}")'>${x}</button>`).join(""):S.uni?["စာကြိုးစားမယ်","အလုပ်သင်လုပ်မယ် (+၃သိန်း)","ကလပ်/လူမှုရေး လုပ်မယ်","စာမေးပွဲမှာ လာဘ်ပေးမယ်"].map((x,i)=>`<button onclick="un(${i})">${x}</button>`).join(""):"" )+(S.dr&&!S.mu&&a<=30?`<button onclick="reschool()">📚 ကျောင်းပြန်တက်မယ်</button>`:"")+(S.job?`<button onclick="jw(0)">အလုပ်ကြိုးစားမယ်</button><button onclick="jw(1)">အလုပ်ထွက်မယ်</button>`:"")+`<button class="pri" onclick="TV='edu';view(1)">🎓 ပညာရေး ›</button><button class="pri" onclick="TV='job';view(1)">💼 အလုပ်အကိုင် ›</button><button class="pri" onclick="TV='abr';view(1)">✈️ နိုင်ငံခြား ›</button>`+situationActionUI()+surpriseUI();
   let bk=`<button onclick="${TV=="edu"&&ED?"ED=''":"TV=''"};view(1)">‹ နောက်သို့</button>`;
   if(TV=="job")return bk+cvCard()+jobUI();if(TV=="abr")return bk+foreignUI();
   if(ED=="b")return bk+bachUI();if(ED=="m")return bk+mastUI();if(ED=="c")return bk+certUI();
@@ -1342,6 +1511,7 @@ function un(i){let f=[{w:3,sc:1},{m:300,s:1},{s:2,f:1},{c:1,m:-300}][i];if(i==3)
 function ua(i){let m=MJ[i],fd=S.y>=2030,q=m.min-(fd?5:0);if(m.s!="*"&&m.s!=S.st)return alert("ကိုယ့်တွဲ (သိပ္ပံ/ဝိဇ္ဇာ) နဲ့ မကိုက်ဘူး။");if(m.c&&S.rg&&S.m<4000&&!fd&&!S.ab)return alert("မြို့ကြီးတက္ကသိုလ် ပြောင်းတက်ဖို့ ငွေမလောက်ဘူး။");if(S.mk/6<q){sfx("bad");lg(`${m.n} - အမှတ်မမီလို့ လျှောက်လွှာ ပယ်ချခံရတယ်။`,"r");return view()}S.uni=1;S.mj=i+1;S.uy=0;S.m-=m.c&&S.rg?800:300;sfx("levelup");lg(`🎓 ${m.n} (${eraOrg("uni")}) ဝင်ခွင့်ရပြီ။`);view()}
 
 function ja(i,b){
+  if(S.jobBan)return alert("စိတ်ရောဂါကုမှုအပြီး အလုပ်လျှောက်ခွင့် မရတော့ပါ။");
   let j=J[i],p=ch(i,b)-(S.ab?20:0);if(b){S.c++;mv(-500,"လာဘ်ပေးငွေ","အခြားစရိတ်")}
   if(R(100)<p){
     let cid=i>=3?i-3:-1;
@@ -1364,6 +1534,7 @@ function ja(i,b){
   view();
 }
 function bz(i){
+  if(S.jobBan)return alert("စိတ်ရောဂါကုမှုအပြီး လုပ်ငန်းစတင်ခွင့် မရတော့ပါ။");
   if(S.job)return alert("လက်ရှိအလုပ်ကနေ အရင်ထွက်ပြီးမှ ကိုယ်ပိုင်လုပ်ငန်း စတင်နိုင်မယ်။");
   if(S.a<18)return alert("အသက် ၁၈ ပြည့်မှ လုပ်ငန်းစတင်နိုင်မယ်။");
   let b=BZ[i],paid=Math.min(S.m,b[1]),loan=null;
@@ -1439,11 +1610,13 @@ function pick(){
   if(S.pt&&S.pt.st=="m"&&S.pt.nat!="မြန်မာ"&&!S.ab&&R(100)<25)return fpEv();
   if(S.jail&&S.jail.left>0)return null;
   if(S.hosp&&S.hosp.left>0)return null;
+  if(S.mhosp&&S.mhosp.left>0)return null;
   if((S.c>=3||S.k>=2)&&!S.ar&&R(100)<88)return arrest(S.c>=3?"corruption":"crime");
   if(S.a==ma-2&&!S.dr&&!S.st)return mk("တွဲရွေးရမယ့်အချိန် ရောက်ပြီ။",[["သိပ္ပံတွဲ",()=>{S.st="s";return{}}],["ဝိဇ္ဇာတွဲ",()=>{S.st="a";return{}}]]);
   if(S.rg==1&&S.f==0&&S.a>=8&&S.a<=ma&&!S.dr&&R(10)<2)return mk("ဆင်းရဲတဲ့ ကျေးလက်မိသားစုမှာ ကျောင်းစရိတ် ခက်ခဲလာတယ်။",[["မိသားစုကို ကူရင်း ဆက်တက်မယ်",{m:200,h:-2,w:1}],["ကျောင်းထွက်မယ်",()=>{S.dr=1;return{m:300}}]]);
   if(H[S.y])return hv(H[S.y]);
-  let dz=R(100)<16?dis():null;if(dz)return dz;
+  let dzChance=S.h>65?6:16;
+  let dz=R(100)<dzChance?dis():null;if(dz)return dz;
   let hb=(S.a>=12&&S.a<=55&&R(100)<18)?habEv():null;if(hb)return hb;
   let L=E.filter(e=>S.a>=e.a[0]&&S.a<=e.a[1]&&(!e.c||e.c())),p=[];
   L.forEach(e=>{for(let i=0;i<(e.wt||1);i++)p.push(e)});
@@ -1452,6 +1625,7 @@ function pick(){
 }
 
 function next(){
+  if(S.mhosp&&S.mhosp.left>0)return mentalYear();
   if(S.hosp&&S.hosp.left>0)return hospitalYear();
   if(S.jail&&S.jail.left>0)return jailYear();
   let ma=S.sys==10?16:17;serviceLoans();fin();sfx("age");S.a++;S.y++;S.T=(S.rg==2&&S.y>=2021&&S.y<2030)?4:5;S.medYear=0;era();
@@ -1575,6 +1749,7 @@ function hr(i){
     lfMult:{h:1,d:1,c:1},
     ad:0,ae:0,ct:[],exc:{},pe:0,usedNews:[],fr:[],co:[],pt:null,inl:null,dy:0,bh:[],yb:null,yi:0,
     dep:0,cdm:0,gv:0,lsy:{},ex:0,T:5,ev:null,L:[],kids:[],end:0,endingType:null,deathCause:"",lastDisease:null,lastDiseaseYear:0,badHistory:0,
+    jobBan:0,mhosp:null,mhospCount:0,surpriseCount:0,
     medYear:0,healthIns:p.healthIns||0,teachCount:0,hosp:null,hospCount:0,scholName:"",scholUni:"",scholStipend:0,
     citySession:null,cityPlayedYear:{},
     par:[
@@ -1611,6 +1786,7 @@ const EX={EN:{s:1,min:3.5,max:8,st:.5,tr:[5,6.5,7.5],fee:300},E2:{s:1,min:0,max:
 const perf=(s,df)=>Math.max(0,Math.min(100,15+s.p*5+S.w*.3+R(15)-7-(S.w<50?10:0)-df));
 const teachableLangs=()=>LG.map((g,i)=>({g,i})).filter(x=>(S.lg[x.g[1]].lv||0)>=3);
 function teachLanguage(i){
+  if(S.jobBan)return alert("စိတ်ရောဂါကုမှုအပြီး အချိန်ပိုင်းအလုပ်လည်း လုပ်ခွင့်မရတော့ပါ။");
   if(!teachableLangs().some(x=>x.i===i))return alert("ဘာသာစကားကို အဆင့်မြင့်ဆုံးအထိ ကျွမ်းကျင်မှ သင်ပေးလို့ရပါတယ်။");
   if(S.a<16)return alert("အသက် ၁၆ နှစ်ပြည့်မှ အချိန်ပိုင်း သင်ပေးလို့ရပါတယ်။");
   let g=LG[i];
@@ -2125,7 +2301,7 @@ function hospCase(cause,kind){
   return (src&&src.find(x=>x.n===cause))||{n:cause,y:1,cure:0,lethal:0};
 }
 function hospitalize(cause,kind){
-  if(!S||S.end||S.hosp||S.jail||S.h<=0)return false;
+  if(!S||S.end||S.hosp||S.jail||S.mhosp||S.h<=0)return false;
   kind=kind||"accident";
   let info=hospCase(cause,kind),years=Math.max(1,info.y||1);
   let base=kind==="major"?1100:kind==="minor"?420:620;
@@ -2139,7 +2315,7 @@ function hospitalize(cause,kind){
   return true;
 }
 function maybeHospital(){
-  if(!S||S.end||S.hosp||S.jail||S.h<=0)return false;
+  if(!S||S.end||S.hosp||S.jail||S.mhosp||S.h<=0)return false;
   if(R(100)<3)return hospitalize(HOSP_ACC[R(HOSP_ACC.length)],"accident");
   if(S.h<20&&R(100)<70)return hospitalize(HOSP_MAJOR[R(HOSP_MAJOR.length)].n,"major");
   if(S.h<45&&R(100)<10)return hospitalize(HOSP_MINOR[R(HOSP_MINOR.length)].n,"minor");
@@ -2410,6 +2586,8 @@ function ensureGameplayState(){
   S.loans=S.loans||[];S.crime=S.crime||null;S.jail=S.jail||null;S.birth=S.birth||null;
   S.medYear=S.medYear||0;S.healthIns=S.healthIns||0;S.teachCount=S.teachCount||0;
   S.hosp=S.hosp||null;S.hospCount=S.hospCount||0;S.scholName=S.scholName||"";
+  S.jobBan=S.jobBan||0;S.mhosp=S.mhosp||null;S.mhospCount=S.mhospCount||0;
+  S.surpriseCount=S.surpriseCount||0;
   S.scholUni=S.scholUni||"";S.scholStipend=S.scholStipend||0;
   if(S.yb&&S.yb.it)Object.keys(S.yb.it).forEach(l=>{if(typeof S.yb.it[l]==="number")S.yb.it[l]={v:S.yb.it[l],cat:catOf(l,S.yb.it[l])}});
   S.skills=S.skills||{};
@@ -2487,7 +2665,10 @@ const CRIME_INFO={
   corruption:{name:"အဂတိလိုက်စားမှု",years:[3,6],fine:2500},
   crime:{name:"ပြစ်မှုကျူးလွန်မှု",years:[2,4],fine:1200},
   theft:{name:"ခိုးယူမှု",years:[1,3],fine:900},
-  fraud:{name:"လိမ်လည်မှု",years:[2,5],fine:1800}
+  fraud:{name:"လိမ်လည်မှု",years:[2,5],fine:1800},
+  robbery:{name:"ဓားပြမှု",years:[4,8],fine:3200},
+  murder:{name:"လူသတ်မှု",years:[10,18],fine:8000},
+  suicide:{name:"မိမိကိုယ်ကို ထိခိုက်စေရန် ကြိုးပမ်းမှု",years:[1,3],fine:600}
 };
 function arrest(kind,label){
   let info=CRIME_INFO[kind]||CRIME_INFO.crime;
@@ -2586,6 +2767,151 @@ function jailUI(){
   </div>`;
 }
 
+const CRIME_JOBS=[
+  {n:"👛 ပိုက်ဆံအိတ် လျှိုမယ်",age:12,min:80,pay:180,rate:42,risk:18,kind:"theft"},
+  {n:"🛍️ ဈေးဆိုင်က ပစ္စည်း ခိုးမယ်",age:14,min:150,pay:320,rate:34,risk:26,kind:"theft"},
+  {n:"📄 စာချုပ်လိမ်လည်မယ်",age:16,min:300,pay:700,rate:26,risk:34,kind:"fraud"},
+  {n:"📱 အွန်လိုင်း လိမ်ညာငွေတောင်းမယ်",age:16,min:200,pay:520,rate:24,risk:36,kind:"fraud"},
+  {n:"🏦 ဓားပြတိုက်မယ်",age:18,min:900,pay:1600,rate:12,risk:60,kind:"robbery"},
+  {n:"🚢 တရားမဝင် ပစ္စည်း သယ်မယ်",age:18,min:1200,pay:2400,rate:14,risk:55,kind:"crime"},
+  {n:"💬 ငွေညှင်းတောင်းမယ်",age:18,min:600,pay:1100,rate:18,risk:48,kind:"crime"}
+];
+function crimeRate(c){
+  return Math.max(3,Math.min(75,c.rate+(S.w-50)*.12+(S.s-50)*.12-(S.c||0)*4-(S.k||0)*4));
+}
+function crimeUI(){
+  if(!S||S.a<12||S.end||S.jail||S.hosp||S.mhosp)return "";
+  let h=`<div class="c situation-card danger"><b>🕳️ ငွေရှာ မှုခင်းများ</b><small>အောင်မြင်ရင် ငွေရမယ်။ မိရင် ဖမ်းဆီးခံရပြီး တရားရုံး ရင်ဆိုင်ရမယ်။</small></div>`;
+  h+=CRIME_JOBS.map((c,i)=>S.a>=c.age?`<button class="danger" ${S.T<=0?"disabled":""} onclick="doCrime(${i})">${c.n} · အောင်မြင်မှု ~${BN(crimeRate(c))}%</button>`:"").join("");
+  if(S.a>=18)h+=`<button class="danger" ${S.T<=0?"disabled":""} onclick="doMurder()">🔪 လုပ်ကြေးနဲ့ လူသတ်မယ် · အောင်မြင်မှု ၆% · မိရင် ၁၀–၁၈ နှစ်</button>`;
+  if(S.a>=16)h+=`<button class="danger" ${S.T<=0?"disabled":""} onclick="suicidePrompt()">🕯️ မိမိကိုယ်ကို ထိခိုက်စေမယ် · အောင်မြင်မှု ၅% · စိတ်ရောဂါကု/ဖမ်းဆီး</button>`;
+  return h;
+}
+function triggerArrest(kind,label){
+  let ev=arrest(kind,label);
+  S.ev=ev;
+  if(ev&&ev.o.length>1){
+    showDecisionPopup("🚓 ဖမ်းဆီးခံလိုက်ရပြီ",
+      `<b>${ev.t}</b><br><br><small>ဒီ popup ထဲကနေပဲ တရားရုံးမှာ ဘယ်လို ရင်ဆိုင်မလဲ ရွေးပါ။</small>`,
+      ev.o.map(x=>x[0]),"pk");
+  }
+  view();
+  return ev;
+}
+function doCrime(i){
+  let c=CRIME_JOBS[i];if(!c)return;
+  if(S.a<c.age)return alert("အသက် "+BN(c.age)+" ပြည့်မှ ဒီလုပ်ငန်း လုပ်လို့ရပါတယ်။");
+  if(S.T<=0)return noTurns();
+  let cash=S.a>=16?S.m:(S.fw||0);
+  if(cash<c.min)return alert("ဒီမှုခင်းအတွက် အနည်းဆုံး "+K(c.min)+" လိုပါတယ်။");
+  S.T--;
+  let ok=R(100)<crimeRate(c);
+  if(ok){
+    let gain=Math.round(c.pay*EM()*(.8+R(7)/10));
+    ap({m:gain,c:1,s:-2,f:-3});
+    S.badHistory=(S.badHistory||0)+1;
+    sfx("cash");lg(`🕳️ ${c.n} အောင်မြင်ပြီး ${K(gain)} ရသွားတယ်။ ရာဇဝတ်မှတ်တမ်း ကျန်နေတယ်။`,"r");
+    checkMilestones();view();return;
+  }
+  let loss=Math.round(c.pay*EM()*.35);
+  ap({m:-Math.min(cash,loss),h:-Math.max(1,Math.round(c.risk/12)),s:-8,f:-6});
+  sfx("bad");lg(`🚓 ${c.n} မိသွားပြီး ဆုံးရှုံးမှု ရှိသွားတယ်။`,"r");
+  triggerArrest(c.kind,c.n);
+}
+function doMurder(){
+  if(S.a<18)return alert("အသက် ၁၈ ပြည့်မှ ဒီရွေးချယ်မှု ပေါ်ပါတယ်။");
+  if(S.T<=0)return noTurns();
+  S.T--;
+  let ok=R(100)<6;
+  if(ok){
+    let gain=Math.round(6000*EM()*(.8+R(6)/10));
+    ap({m:gain,c:2,k:2,s:-10,f:-30,h:-5});
+    S.badHistory=(S.badHistory||0)+4;
+    sfx("cash");lg(`🔪 လူသတ်မှု အောင်မြင်သွားပေမယ့် သက်သေတွေ ကျန်နေတယ်။ ${K(gain)} ရထားပေမယ့် နောက်နှစ်မှာ ဖမ်းခံရနိုင်တယ်။`,"r");
+    checkMilestones();view();return;
+  }
+  ap({h:-10,s:-12,f:-20});
+  sfx("bad");lg("🚓 လူသတ်ရန် ကြိုးပမ်းမှု မအောင်မြင်ဘဲ ဖမ်းဆီးခံလိုက်ရတယ်။","r");
+  triggerArrest("murder","လူသတ်ရန် ကြိုးပမ်းမှု");
+}
+function suicidePrompt(){
+  if(S.a<16)return alert("ဒီရွေးချယ်မှုက အသက် ၁၆ နှစ်အထက် အတွက်ပဲ ဖြစ်ပါတယ်။");
+  if(S.jail||S.hosp||S.mhosp)return alert("လက်ရှိ အခြေအနေမှာ ဒီရွေးချယ်မှု မရှိပါ။");
+  showDecisionPopup("🕯️ နောက်ဆုံး ဆုံးဖြတ်ချက်",
+    `ဒီအချိန်က အရမ်းခက်ခဲနေတယ်။ မလုပ်တော့ဘဲ အကူအညီတောင်းလို့လည်း ရပါတယ်။<br><br><small>ဆက်လုပ်ရင် အောင်မြင်မှု ၅% သာ ရှိပြီး အောင်မြင်လျှင် စိတ်ရောဂါကု ၁၀ နှစ်၊ မအောင်မြင်လျှင် ဖမ်းဆီးခံရမယ်။</small>`,
+    ["မလုပ်တော့ပါ · အကူအညီတောင်းမယ်","ဆက်လုပ်မယ်"],"suicideAnswer");
+}
+function suicideAnswer(i){
+  let d=$("md");if(d)d.remove();
+  if(i===0){
+    sfx("good");S.s=cl(S.s+4);lg("🌤️ အကူအညီတောင်းလိုက်ပြီ။ စိတ်ကျရောဂါက ကုသလို့ရပါတယ်။","r");view();return;
+  }
+  if(i!==1)return;
+  if(S.T<=0)return noTurns();
+  S.T--;S.jobBan=1;
+  let ok=R(100)<5;
+  if(ok){commitMentalHospital();return;}
+  ap({h:-18,s:-20,f:-10});
+  sfx("bad");lg("🚓 လူတွေ ကယ်လိုက်ပြီး ရဲက စိတ်ရောဂါကု စာရင်းသွင်းခိုင်းတယ်။ အလုပ်ပြန်လုပ်ခွင့် မရတော့ဘူး။","r");
+  triggerArrest("suicide","မိမိကိုယ်ကို ထိခိုက်စေရန် ကြိုးပမ်းမှု");
+}
+function commitMentalHospital(){
+  S.hosp=null;S.ev=null;S.job=null;S.co=[];S.dep=1;S.jobBan=1;
+  S.mhosp={left:10,total:10,y:S.y,cause:"စိတ်ကျရောဂါကြောင့် ပြင်းထန်စိတ်ဒဏ်ရာ",treated:0};
+  S.mhospCount=(S.mhospCount||0)+1;
+  sfx("siren");
+  showInfoPopup("🏚️ စိတ်ရောဂါကု ဆေးရုံသို့ ပို့ဆောင်ခြင်း",
+    `<b>${BN(10)} နှစ်</b> စိတ်ရောဂါကု ကုသမှုခံယူရမယ်။<br><br><small>ပြန်ထွက်ပြီးနောက် အလုပ်အသစ်၊ ကိုယ်ပိုင်လုပ်ငန်းနဲ့ အချိန်ပိုင်းအလုပ်တွေ လုပ်ခွင့် မရတော့ပါ။</small>`,false);
+  view();
+}
+const MENTAL_ACTS=[
+  ["🛌 အနားယူမယ်",()=>({h:3,s:2})],
+  ["💬 စိတ်ကု ဆွေးနွေးမယ်",()=>{if(S.mhosp)S.mhosp.treated=(S.mhosp.treated||0)+1;return {m:-150,s:5,w:1}}],
+  ["🧘 တရားထိုင်မယ်",meditateFx(()=>({s:4,h:1}))],
+  ["📞 မိသားစုကို ခေါ်မယ်",()=>{(S.par||[]).forEach(p=>p.al&&(p.rel=cl(p.rel+5)));(S.kids||[]).forEach(k=>k.rel=cl(k.rel+4));S.sr=cl(S.sr+4);return {s:4,f:1}}],
+  ["💊 ဆေးညွှန်း တိုင်ပင်မယ်",()=>{if(S.mhosp)S.mhosp.treated=(S.mhosp.treated||0)+1;return {m:-250,h:2,s:2}}]
+];
+function mentalAct(i){
+  let a=MENTAL_ACTS[i];if(!S.mhosp||!a)return;
+  if(S.T<=0)return noTurns();
+  use(()=>typeof a[1]=="function"?a[1]():a[1],"စိတ်ရောဂါကု - "+a[0].slice(2));
+}
+function mentalYear(){
+  let m=S.mhosp;if(!m)return next();
+  serviceLoans();fin();S.y++;S.a++;S.T=5;S.medYear=0;era();
+  m.left--;m.treated=m.treated||0;
+  let cost=Math.round(300*EM()*(S.healthIns?.5:1));
+  mv(-cost,"စိတ်ရောဂါကု ကုသစရိတ်","ကျန်းမာရေး");
+  S.h=cl(S.h+2+m.treated*.5,METER_CAP);S.s=cl(S.s+1+m.treated*.5,METER_CAP);
+  lg(`🏚️ စိတ်ရောဂါကုမှာ ကုသမှု ဆက်လက်လုပ်နေတယ်။ (${BN(m.left)} နှစ်ကျန်)`,"r");
+  if(m.left<=0){
+    S.mhosp=null;S.dep=0;S.s=Math.max(35,S.s);sfx("reborn");
+    showInfoPopup("🏚️ စိတ်ရောဂါကု ပြီးဆုံး",
+      `${BN(m.total)} နှစ် ကုသမှုပြီး အိမ်ပြန်ရောက်ပါပြီ။<br><br><small>ဒီဇာတ်ကောင်အနေနဲ့ အလုပ်ပြန်လုပ်ခွင့် မရတော့ပါ။</small>`,false);
+  }
+  view();
+}
+function mentalUI(){
+  let m=S.mhosp;
+  return `<div class="mode-screen mental-screen">
+    <header class="mode-head"><span class="mode-kicker">MENTAL CARE · စိတ်ရောဂါကု</span><span class="mode-year">${BN(S.y)}</span></header>
+    <div class="mode-hero">
+      <div class="mode-icon">🏚️</div>
+      <div class="mode-title"><h1>စိတ်ရောဂါကု ဆေးရုံ</h1><p>${m.cause}</p></div>
+      <div class="mode-big">${BN(m.left)}<small>နှစ်ကျန်</small></div>
+    </div>
+    <div class="mode-meta">
+      <div><small>စုစုပေါင်း</small><b>${BN(m.total)} နှစ်</b></div>
+      <div><small>ကုသမှု</small><b>${BN(m.treated||0)} ကြိမ်</b></div>
+      <div><small>အလုပ်ခွင့်</small><b>မရှိ</b></div>
+      <div><small>လှုပ်ရှားမှု</small><b>${BN(S.T)}/၅</b></div>
+    </div>
+    <div class="mode-section-label">ဒီနှစ် လုပ်ဆောင်ချက်</div>
+    <div class="mode-actions">${MENTAL_ACTS.map((x,i)=>`<button onclick="mentalAct(${i})" ${S.T<=0?"disabled":""}>${x[0]}</button>`).join("")}</div>
+    <button class="mode-next" onclick="next()">နောက်တစ်နှစ် ›</button>
+  </div>`;
+}
+
 // ── Money tab: categorized budget + loan management ─────────────────────────
 function moneyUI(){
   if(S.a<16)return `<div class="c">အသက် ၁၆ မပြည့်သေးတော့ မိဘဆီက တောင်းသုံးရတယ်။</div>`;
@@ -2629,7 +2955,15 @@ function restartGeneration(){
   if(!S||!S.end)return;
   let b=S.birth||{g:S.g,e:S.e,r:S.r,f:S.f,rg:S.rg,y:S.y0,d:S.d,sk:S.sk,sys:S.sys,nm:S.nm,town:S.town,fw:S.fw,w:S.w,h:S.h,l:S.l,s:S.s};
   LIN.lineage=LIN.lineage||[];
-  LIN.lineage.push({nm:dispName(S.nm,S),a:S.a,y:S.y,gen:S.gen,cause:S.deathCause||"မသိသော အကြောင်းရင်း"});
+  LIN.lineage.push({
+    nm:dispName(S.nm,S),a:S.a,y:S.y,by:S.y0||(S.birth&&S.birth.y)||S.y,gen:S.gen,
+    cause:S.deathCause||"မသိသော အကြောင်းရင်း",
+    job:S.job?S.job.n:((S.lastJob&&S.lastJob.n)||"အလုပ်မရှိ"),
+    edu:S.deg?MJ[S.deg-1].n:(S.uni&&MJ[S.mj-1]?MJ[S.mj-1].n+" ကျောင်းသား":""),
+    wealth:K(NW(S)),house:!!S.house,car:!!S.car,kids:(S.kids||[]).length,
+    spouse:S.mar?"ရှိ":"မရှိ",ach:(S.ach||[]).slice(-3),
+    bad:(S.c||0)+(S.k||0),hb:Object.keys(S.hb||{}).filter(k=>S.hb[k]).map(k=>HB[k]&&HB[k][2]).filter(Boolean)
+  });
   if(LIN.lineage.length>12)LIN.lineage.shift();
   let gen=(S.gen||1)+1;
   BIRTH_OVERRIDE=Object.assign({},b,{nm:dispName(S.nm,S)});
@@ -2648,6 +2982,42 @@ E.push(
   {a:[16,70],wt:1,t:"ဘဏ်ဝန်ထမ်းက \"ချေးငွေပြန်ဆပ်တာ ဂုဏ်ယူစရာပါ\" လို့ ပြောတယ်။ မင်းက ငွေထုတ်ဖို့ လာတာပါ။",o:[["ပြုံးပြီး ပြန်ဆပ်ရန် စဉ်းစားမယ်",{s:2}],["ငွေထုတ်ပြီး ရေခဲမုန့်ဝယ်မယ် 🍦",{m:-80,s:3,h:-1}]]},
   {a:[18,60],wt:1,t:"ရုံးက ပရင်တာက ငွေစက္ကူလို ပုံစံ ထုတ်နေတယ်။ လူတွေက ရယ်ရင်း လက်နဲ့ ဆွဲနေကြတယ်။",o:[["စက်ကို ပြန်စစ်ဆေးခိုင်းမယ်",{s:2,f:1}],["အိမ်ယူသွားမယ် (မင်းကိုပဲ လိုက်တယ်)",()=>({k:1,c:1,m:300,s:-3})]]},
   {a:[14,75],wt:1,t:"မင်းရဲ့ ဖေ့စ်ဘုတ်မှာ ငယ်ငယ်က ဓာတ်ပုံတစ်ပုံ ပြန်ပေါ်လာတယ်။ ဆံပင်က ရိုးရာဦးထုပ်လို ဖြစ်နေတယ်။",o:[["ဟာ့ဟာ့ ဆိုပြီး share လိုက်မယ် 😂",{s:4,l:-1}],["တိတ်တိတ်လေး ဖျက်လိုက်မယ်",{s:-1,l:2}]]}
+);
+
+
+// Events that quietly tempt a character away from the straight path.
+E.push(
+  {a:[16,75],wt:2,c:()=>S.y>=2020,t:"ဈေးထဲက ဆိုင်ငယ်မှာ slot စက် 🎰 က “မင်းအတွက် ကံကောင်းနေတယ်” ဆိုပြီး မီးလှနေတယ်။",o:[
+    ["မကစားဘဲ ဖြတ်သွားမယ်",{s:3,f:2}],
+    ["၁၀၀၀ ထည့်ကစားမယ်",()=>{S.hb.gam=1;return R(100)<18?{m:2600,s:2,h:-1}:{m:-1000,s:-4,h:-2};},"မီးလုံးတွေ လှည့်နေတယ်။ နောက်တစ်ခေါက် ရှိသေးတယ်ဆိုတာ မမေ့နဲ့။"],
+    ["ငွေအားလုံး ထည့်မယ်",()=>{S.hb.gam=1;S.badHistory=(S.badHistory||0)+1;let cash=S.a>=16?S.m:(S.fw||0);return {m:-Math.min(cash,Math.max(500,Math.round(cash*.4))),s:-7,h:-4};},"ဒီမှာ ရှုံးတာက ပိုမြန်တယ်။"]
+  ]},
+  {a:[15,45],wt:2,c:()=>S.y>=1998&&!S.hb.drug,t:"ကလပ်တံခါးဝမှာ လူတစ်ယောက်က “ဒါလေးသောက်ရင် ပင်ပန်းတာ ပျောက်သွားမယ်” ဆိုပြီး အထုပ်လေး ကမ်းပေးတယ် 💊။",o:[
+    ["ငြင်းပြီး အိမ်ပြန်မယ်",{s:3,h:2}],
+    ["စမ်းကြည့်မယ်",()=>{S.hb.drug=1;S.k++;return {h:-9,s:-9,m:-350,f:-3};},"ပျောက်သွားတာက ပင်ပန်းမှုတောင် ဖြစ်နိုင်တယ်။"],
+    ["သူ့ကို ရဲကို အကြောင်းကြားမယ်",()=>{S.badHistory=(S.badHistory||0)+1;return {s:2,f:2,c:-1};},"မင်းကို ကယ်သူက မင်းကိုပဲ သတိပေးခဲ့တယ်။"]
+  ]},
+  {a:[16,38],wt:2,c:()=>S.y>=1995,t:"သူငယ်ချင်းက “ကလပ်မှာ တီးလုံးကောင်းတယ်၊ မင်းကိုပဲ ခေါ်ချင်တယ်” လို့ ဖုန်းခေါ်တယ် 🕺။",o:[
+    ["မသွားဘူး၊ စာဖတ်မယ်",{w:2,s:1}],
+    ["သွားမယ် 🍸",()=>{S.hb.alc=1;return {s:6,m:-320,h:-3,f:-3};},"နောက်တစ်နေ့ မနက်က မီးလုံးတွေ ပိုတောက်နေတယ်။"],
+    ["သွားပြီး ငွေလွယ်လွယ်ရှာမယ်",()=>{S.hb.alc=1;S.k++;S.badHistory=(S.badHistory||0)+1;return {m:700,s:-7,h:-5,f:-8};},"လွယ်တဲ့ငွေက လွယ်တဲ့မှုခင်းနဲ့ တွဲလာတတ်တယ်။"]
+  ]},
+  {a:[20,60],wt:2,c:()=>S.y>=2005&&!!(S.job&&!S.job.b),t:"ရုံးမှာ ငွေတောင်းခံလွှာ နှစ်ခု ပြင်ဆင်ခိုင်းတယ်။ ကိုယ့်အမည်ပဲ ထည့်ရမယ်ဆိုတာ လူမသိဘူး။",o:[
+    ["ငြင်းပြီး မှတ်တမ်းတင်မယ်",{f:4,s:2}],
+    ["ပြင်ပေးမယ်",()=>{S.c++;return {m:1800,s:-6,f:-12};},"စာရွက်က သန့်ရှင်းပေမယ့် ကိုယ့်အမှတ်တရက မဟုတ်တော့ဘူး။"]
+  ]},
+  {a:[14,30],wt:1,c:()=>S.y>=2012,t:"ဖုန်းဈေးကွက်မှာ ဈေးအရမ်းသက်သာတဲ့ ဖုန်းတစ်လုံး ရှိနေတယ်။ ကတ်ထဲက ဆံပင်က မင်းရဲ့ ဆံပင်နဲ့ တူနေတယ်။",o:[
+    ["မဝယ်ဘူး",{s:2}],
+    ["ဝယ်မယ်",()=>{S.k++;return {m:-450,l:1,s:-5};},"ဖုန်းက မင်းကိုပဲ လိုက်နေတယ်။"]
+  ]},
+  {a:[16,60],wt:2,c:()=>S.y>=2018,t:"အွန်လိုင်းအုပ်စုက “၁၅ မိနစ်နဲ့ ငွေထွက်မယ်” ဆိုပြီး link ပို့လာတယ်။",o:[
+    ["Block လုပ်မယ်",{s:2,w:1}],
+    ["ပါမယ်",()=>{S.k++;S.badHistory=(S.badHistory||0)+1;return {m:950,s:-6,f:-6};},"ပိုက်ဆံက ရောက်လာပေမယ့် နာမည်က ကျန်သွားတယ်။"]
+  ]},
+  {a:[18,55],wt:1,c:()=>S.y>=2010,t:"ငွေလိုနေချိန်မှာ လမ်းထောင့်က လူက “စာရွက်မပါဘဲ ချေးပေးမယ်” လို့ ပြောတယ်။",o:[
+    ["မယူဘူး",{s:2}],
+    ["ယူမယ်",()=>{S.badHistory=(S.badHistory||0)+1;return {m:1200,h:-4,s:-7};},"အတိုးက နောက်နှစ်မှာ ပြန်လာမယ်။"]
+  ]}
 );
 
 // Initialize only after all feature data and functions have been registered.

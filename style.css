@@ -564,7 +564,7 @@ body {
 }
 
 /* ဇာတ်လမ်းစာကြောင်း Card များ */
-#ct > div:not(.y):not(.c):not(.funeral-card):not(.subtabs):not(.mode-screen) {
+#ct > div:not(.y):not(.c):not(.funeral-card):not(.subtabs):not(.subtab-wrap):not(.mode-screen) {
   position: relative;
   background: var(--card-bg);
   color: var(--card-fg);
@@ -578,7 +578,7 @@ body {
     0 2px 6px rgba(0, 0, 0, 0.2);
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
 }
-#ct > div:not(.y):not(.c):not(.funeral-card):not(.subtabs):not(.mode-screen) small {
+#ct > div:not(.y):not(.c):not(.funeral-card):not(.subtabs):not(.subtab-wrap):not(.mode-screen) small {
   color: var(--card-sub);
 }
 
@@ -780,11 +780,27 @@ small {
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
-#tb .on {
-  color: #ffe694;
+#tb .main-tab {
+  border-radius: 12px 12px 7px 7px;
+  margin: 3px 3px 4px;
+  padding: 6px 0 5px;
+  border: 1px solid rgba(234, 180, 60, .22);
+  background: rgba(18, 10, 5, .48);
+  box-shadow: inset 0 1px 0 rgba(255, 235, 180, .1);
 }
-#tb .on span {
-  transform: translateY(-3px) scale(1.15);
+#tb .main-tab span {
+  font-size: 18px;
+  opacity: .78;
+}
+#tb .main-tab.on {
+  color: #ffe694;
+  border-color: rgba(234, 180, 60, .65);
+  background: linear-gradient(180deg, rgba(234, 180, 60, .24), rgba(234, 180, 60, .06));
+  box-shadow: 0 0 12px rgba(234, 180, 60, .22), inset 0 1px 0 rgba(255, 235, 180, .2);
+}
+#tb .main-tab.on span {
+  transform: translateY(-2px) scale(1.1);
+  opacity: 1;
 }
 
 /* Toast Notification */
@@ -1456,14 +1472,14 @@ html, body { -webkit-font-smoothing: antialiased; }
 .c:hover { border-color: var(--gd); box-shadow: inset 0 0 0 1px var(--card-inner), 0 7px 20px rgba(70, 42, 14, .22); }
 .c::before, .c::after { width: 24px; height: 24px; opacity: .95; }
 .c > b:first-child { color: var(--bl); }
-#ct > div:not(.y):not(.c):not(.funeral-card):not(.subtabs):not(.mode-screen) { border-radius: 13px; border: 1.5px solid var(--card-border); box-shadow: inset 0 0 0 1px var(--card-inner), 0 3px 9px rgba(60, 35, 10, .14); }
+#ct > div:not(.y):not(.c):not(.funeral-card):not(.subtabs):not(.subtab-wrap):not(.mode-screen) { border-radius: 13px; border: 1.5px solid var(--card-border); box-shadow: inset 0 0 0 1px var(--card-inner), 0 3px 9px rgba(60, 35, 10, .14); }
 
-/* Sub-tabs inside the five main tabs — never sticky, never overlapping */
+/* Quick-access chip tabs — auto-fit rows, no sideways scrolling unless truly crowded */
 .subtabs {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
-  margin: 2px 0 10px;
+  margin: 0;
   padding: 4px;
   border-radius: 14px;
   border: 1.5px solid var(--card-border);
@@ -1471,10 +1487,11 @@ html, body { -webkit-font-smoothing: antialiased; }
   box-shadow: inset 0 0 0 1px var(--card-inner), 0 2px 7px rgba(60, 35, 10, .12);
 }
 .subtabs button {
-  flex: 1 1 40%;
-  min-width: 0;
+  flex: 1 1 92px;
+  min-width: 92px;
+  max-width: 210px;
   min-height: 38px;
-  padding: 7px 5px;
+  padding: 7px 8px;
   margin: 0;
   font-size: 11.5px;
   font-weight: 700;
@@ -1482,7 +1499,12 @@ html, body { -webkit-font-smoothing: antialiased; }
   color: var(--btn-fg);
   background: var(--btn-bg);
   border: 1.5px solid var(--btn-border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+.subtab-wrap { margin: 2px 0 12px; }
+.subtab-wrap .subtabs { margin: 0; }
 .subtabs button.on {
   background: var(--pri-bg);
   color: var(--pri-fg);
@@ -1810,8 +1832,6 @@ html, body { -webkit-font-smoothing: antialiased; }
 @media (max-width: 380px) { .dk-act.home small { display: none; } }
 
 /* Lifestyle tab intro + owner-savings hint */
-.lifestyle-intro { background: radial-gradient(circle at 92% 8%, var(--glow), transparent 45%), var(--card-bg); }
-.lifestyle-intro small { display: block; margin-top: 3px; opacity: .88; }
 
 /* Business bank-loan card */
 .biz-loan {
@@ -1867,17 +1887,17 @@ html, body { -webkit-font-smoothing: antialiased; }
 
   /* More room for the actual game text */
   #ct { padding: 8px 8px 12px; }
-  #ct > div:not(.y):not(.c):not(.funeral-card):not(.subtabs):not(.mode-screen) { font-size: 14px; padding: 7px 10px; margin: 5px 0; }
+  #ct > div:not(.y):not(.c):not(.funeral-card):not(.subtabs):not(.subtab-wrap):not(.mode-screen) { font-size: 14px; padding: 7px 10px; margin: 5px 0; }
   .c { padding: 9px 11px; margin: 6px 0; border-radius: 12px; }
   .c small { line-height: 1.5; }
   .y { margin: 7px 0 4px; font-size: 11.5px; }
   #ct button, #md button { min-height: 44px; margin: 5px 0; padding: 8px 11px; font-size: 13.5px; }
   #ct button.pri, #md button.pri { min-height: 46px; }
 
-  /* Sub-tabs scroll sideways instead of stacking into three rows */
-  .subtabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 4px; margin: 1px 0 8px; padding: 3px; }
-  .subtabs::-webkit-scrollbar { display: none; }
-  .subtabs button { flex: 0 0 auto; min-width: 76px; min-height: 34px; padding: 6px 8px; font-size: 11px; }
+  /* Quick chips wrap into clean rows; every option stays visible */
+  .subtab-wrap { margin: 1px 0 9px; }
+  .subtabs { gap: 4px; padding: 3px; }
+  .subtabs button { flex: 1 1 78px; min-width: 78px; min-height: 34px; padding: 6px 6px; font-size: 10.5px; }
 
   /* Slimmer bottom controls */
   #dk { min-height: 56px; gap: 6px; padding: 5px 8px; }
@@ -2335,7 +2355,54 @@ body.mode-hospital #md.pop button { color: #d8eef1; background: rgba(120, 220, 2
   .mode-screen { animation: none !important; }
 }
 
-/* ── Situation roles, temptations and small surprises ─────────────────────── */
+
+/* ── Activity: four memorable categories with a clean category grid ───────── */
+.act-group { margin: 9px 0 12px; }
+.act-group > b {
+  display: block; margin: 0 0 5px 2px;
+  color: #ffe1a3; font-size: 11.5px; font-weight: 800; letter-spacing: .3px;
+}
+.act-cats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 6px;
+  margin: 6px 0;
+}
+.act-cats button { margin: 0; min-height: 46px; }
+
+/* ── Death: funny viral line and one-tap story sharing ────────────────────── */
+.funeral-viral {
+  margin: 7px auto;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(242, 194, 79, .45);
+  background: rgba(242, 194, 79, .09);
+  color: #ffe9b8;
+  font-weight: 700;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.share-bar {
+  margin: 8px 0;
+  padding: 10px;
+  border-radius: 13px;
+  border: 1.5px solid #6d5a8f;
+  background: linear-gradient(150deg, #2b2338, #15111f);
+}
+.share-bar > b { display: block; color: #f2e9ff; }
+.share-bar > small { display: block; opacity: .72; margin: 4px 0 8px; line-height: 1.45; }
+.share-bar button {
+  color: #f2e9ff;
+  background: rgba(190, 150, 245, .12);
+  border-color: rgba(190, 150, 245, .4);
+  font-weight: 800;
+  margin: 3px 0;
+}
+.share-bar button:hover { background: rgba(190, 150, 245, .22); }
+.fortune-card { border-color: #6d5a8f !important; background: linear-gradient(150deg, #2b2338, #15111f) !important; }
+.fortune-card small { display: block; opacity: .78; margin: 4px 0 9px; line-height: 1.45; }
+
+/* ── Situation roles, daily actions, tabs and Life Compass ────────────────── */
 .situation-card {
   border-color: #5f5040 !important;
   background: linear-gradient(160deg, #2a241a, #15110c) !important;
@@ -2353,21 +2420,25 @@ button.danger {
 button.danger:hover { background: rgba(220, 90, 80, .22); }
 button.danger:disabled { opacity: .45; }
 
-.surprise-card {
+.situation-hero {
+  border-color: var(--gd) !important;
+  background: linear-gradient(160deg, rgba(100,75,35,.22), rgba(20,15,8,.7)) !important;
+}
+.compass-card {
   border-color: #6d5a8f !important;
   background: linear-gradient(150deg, #2b2338, #15111f) !important;
-  animation: surpriseGlow 2.8s ease-in-out infinite;
+  animation: compassGlow 2.8s ease-in-out infinite;
 }
-.surprise-card > small { display: block; opacity: .72; margin: 4px 0 9px; }
-.surprise-card button {
+.compass-card > small { display: block; opacity: .72; margin: 4px 0 9px; }
+.compass-card button {
   color: #f2e9ff;
   background: rgba(190, 150, 245, .12);
   border-color: rgba(190, 150, 245, .4);
   font-weight: 800;
 }
-.surprise-card button:hover { background: rgba(190, 150, 245, .22); }
-.surprise-card button:disabled { opacity: .45; }
-@keyframes surpriseGlow {
+.compass-card button:hover { background: rgba(190, 150, 245, .22); }
+.compass-card button:disabled { opacity: .45; }
+@keyframes compassGlow {
   0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 0 0 rgba(190,150,245,0); }
   50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 0 18px rgba(190,150,245,.14); }
 }
@@ -2486,6 +2557,84 @@ body.mode-mental #md.pop button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .surprise-card,
+  .compass-card,
   .tree-node { animation: none !important; }
 }
+
+
+/* ── Activity navigation bar: distinct from the category buttons below ────── */
+.subtabs.activity-bar {
+  background: linear-gradient(180deg, rgba(24, 32, 52, .97), rgba(11, 16, 29, .97));
+  border-color: #4b5e82;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 3px 10px rgba(0, 0, 0, .3);
+  padding: 5px;
+  gap: 6px;
+}
+.subtabs.activity-bar button {
+  flex: 1 1 84px;
+  min-width: 84px;
+  min-height: 40px;
+  border-radius: 9px;
+  color: #dce8ff;
+  background: rgba(255, 255, 255, .06);
+  border-color: rgba(140, 170, 220, .38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+  font-size: 11px;
+  letter-spacing: .1px;
+}
+.subtabs.activity-bar button.on {
+  color: #ffe9a8;
+  border-color: #eab43c;
+  background: linear-gradient(180deg, rgba(234, 180, 60, .34), rgba(234, 180, 60, .08));
+  box-shadow: inset 0 1px 0 rgba(255, 240, 190, .24), 0 0 10px rgba(234, 180, 60, .2);
+}
+.subtabs.activity-bar button:hover { background: rgba(140, 170, 220, .16); }
+.act-group {
+  border-left: 2px solid rgba(234, 180, 60, .3);
+  padding-left: 8px;
+}
+.act-cats button {
+  background: linear-gradient(180deg, rgba(255, 235, 190, .09), rgba(120, 80, 25, .05));
+  border-color: rgba(234, 180, 60, .26);
+}
+
+
+/* ── Death sharing: direct app buttons, other-app fallback, memorial notes ──── */
+.share-direct, .share-other {
+  display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 5px 0;
+}
+.share-direct button { flex: 1 1 96px; min-width: 96px; }
+.share-other button { flex: 1 1 130px; min-width: 130px; }
+.share-bar button.share-tt {
+  color: #fff; border-color: rgba(255, 255, 255, .34);
+  background: linear-gradient(135deg, #202020, #333) padding-box;
+  box-shadow: inset 0 0 0 1px rgba(0, 255, 220, .28), inset 0 0 0 4px rgba(255, 60, 120, .22);
+}
+.share-bar button.share-fb {
+  color: #fff; border-color: rgba(255, 255, 255, .3);
+  background: linear-gradient(135deg, #2d5bd7, #17357f);
+}
+.share-bar button.share-tg {
+  color: #fff; border-color: rgba(255, 255, 255, .3);
+  background: linear-gradient(135deg, #2c9ad4, #176489);
+}
+.share-bar button.share-tt:hover, .share-bar button.share-fb:hover, .share-bar button.share-tg:hover { filter: brightness(1.14); }
+.share-toast {
+  position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); z-index: 9999;
+  max-width: min(92vw, 420px); padding: 9px 14px; border-radius: 12px;
+  color: #fff6df; background: rgba(24, 15, 8, .95); border: 1.5px solid var(--gd);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .4); font-size: 12px; font-weight: 700;
+  text-align: center; line-height: 1.45; pointer-events: none;
+}
+.funeral-comments {
+  margin: 9px 0 8px; padding: 9px 10px; border-radius: 11px; text-align: left;
+  background: rgba(24, 32, 52, .38); border: 1px solid rgba(140, 170, 220, .26);
+}
+.funeral-comments > b { display: block; margin-bottom: 6px; color: #ffe1a3; font-size: 12px; }
+.funeral-comment {
+  padding: 6px 0; border-top: 1px dashed rgba(255, 255, 255, .14); font-size: 12.5px; line-height: 1.55;
+}
+.funeral-comment:first-of-type { border-top: 0; }
+.fc-name { display: block; color: #d8e7ff; font-weight: 800; }
+.fc-name small { color: #f2c24f; font-weight: 600; }
+.fc-text { display: block; color: #f7f1e6; }

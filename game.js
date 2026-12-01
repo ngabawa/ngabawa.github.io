@@ -408,7 +408,53 @@ function meditateFx(fx){
   };
 }
 const BN=n=>String(n).replace(/\d/g,d=>"၀၁၂၃၄၅၆၇၈၉"[d]);
-const K=v=>{let k=Math.round(v*1000),s=k<0?"-":"";k=Math.abs(k);if(k<100000)return s+BN(k.toLocaleString("en-US"))+" ကျပ်";let l=Math.floor(k/100000),t=Math.floor(k%100000/10000);return s+BN(l.toLocaleString("en-US"))+"သိန်း"+(t?" "+BN(t)+"သောင်း":"")};
+const ECON_BENCH=[
+  [1920,0.24,0.035,0.14,0.02],
+  [1930,0.216,0.03,0.125,0.018],
+  [1938,0.24,0.035,0.135,0.02],
+  [1945,0.48,0.075,0.28,0.04],
+  [1952,0.984,0.15,0.55,0.08],
+  [1962,0.984,0.16,0.58,0.085],
+  [1974,1.2,0.2,0.75,0.11],
+  [1985,1.5,0.25,0.95,0.14],
+  [1989,5.4,0.9,3.5,0.5],
+  [1995,12,2.5,8,1],
+  [2000,36,8,24,3],
+  [2006,180,35,110,15],
+  [2011,420,90,250,30],
+  [2015,1123.2,240,650,65],
+  [2018,1497.6,320,850,85],
+  [2020,1497.6,360,920,90],
+  [2022,1497.6,450,1250,120],
+  [2023,1809.6,540,1600,150],
+  [2024,2121.6,720,2100,200],
+  [2025,2433.6,900,2500,240],
+  [2026,3300,1440,2700,300],
+  [2030,3800,1500,2800,320],
+  [2040,5600,2100,3900,450],
+  [2050,8500,3000,5600,650]
+];
+function econBench(yr){
+  let y=yr||(S&&S.y)||2026;
+  if(y<=ECON_BENCH[0][0]){let b=ECON_BENCH[0];return {sal:b[1],h:b[2],d:b[3],c:b[4]};}
+  let last=ECON_BENCH[ECON_BENCH.length-1];
+  if(y>=last[0]){let g=1+Math.min(1.5,(y-last[0])*0.015);return {sal:last[1]*g,h:last[2]*g,d:last[3]*g,c:last[4]*g};}
+  for(let i=0;i<ECON_BENCH.length-1;i++){
+    let a=ECON_BENCH[i],b=ECON_BENCH[i+1];
+    if(y>=a[0]&&y<=b[0]){
+      let t=(y-a[0])/(b[0]-a[0]);
+      return {sal:a[1]+(b[1]-a[1])*t,h:a[2]+(b[2]-a[2])*t,d:a[3]+(b[3]-a[3])*t,c:a[4]+(b[4]-a[4])*t};
+    }
+  }
+  return {sal:3300,h:1440,d:2700,c:300};
+}
+const curUnit=()=>((S&&S.y<1952)?" ရူပီး":" ကျပ်");
+const K=v=>{
+  let k=Math.round(v*1000),s=k<0?"-":"";k=Math.abs(k);
+  if(k<100000)return s+BN(k.toLocaleString("en-US"))+curUnit();
+  let l=Math.floor(k/100000),t=Math.floor(k%100000/10000);
+  return s+BN(l.toLocaleString("en-US"))+"သိန်း"+(t?" "+BN(t)+"သောင်း":"");
+};
 // ── Income / expense ledger + responsible borrowing ────────────────────────
 const INCOME_CATS=["လုပ်ခလစာ","ဘောနပ်စ်","ချေးငွေ","လုပ်ငန်းအမြတ်","အခြားဝင်ငွေ"];
 const EXPENSE_CATS=["အစားအသောက်","နေအိမ်","အဝတ်အစား","ကျောင်းလခ","လုပ်ငန်းရင်းနှီးမြှုပ်နှံ","သားသမီးစရိတ်","အခြားစရိတ်"];
@@ -429,7 +475,10 @@ function catOf(l,v){
 }
 function loanList(){if(!S)return [];S.loans=S.loans||[];return S.loans}
 function totalDebt(){return loanList().reduce((a,x)=>a+(x.bal||0),0)}
-function debtCap(){let inc=(S.yi||0)||(S.job?Math.round((S.job.s||0)*12*EM()):0);return Math.max(1200,Math.round(inc*2.2)+(S.a>=18?1800:0))}
+function debtCap(){
+  let b=econBench(),inc=(S.yi||0)||(S.job?Math.round((S.job.s||0)*12*EM()):b.sal);
+  return Math.max(Math.round(b.sal*1.8*100)/100,Math.round(inc*2.2));
+}
 function makeLoan(from,amt,rate,years,auto){
   let who=from==="bank"?((S.town||"ဒေသ")+" ဘဏ်"):((S.par||[]).find(p=>p.al&&p.r==="ဖခင်")||(S.par||[]).find(p=>p.al)||{n:"မိသားစု"}).n;
   return {from,who:who+(from==="bank"?"":" ("+(from==="parent"?"မိဘ":"မိဘ/ဆွေမျိုး")+")"),amt:Math.round(amt),bal:Math.round(amt),rate,years,left:years,y:S.y,auto:!!auto,familyOwed:from!=="bank"};
@@ -1351,8 +1400,12 @@ const NATS=["ထိုင်း","ဂျပန်","ကိုရီးယား"
 const partnerCls=P=>P&&P.cls!=null?P.cls:1;
 const newPartnerCls=()=>{let r=R(100);return r<20?2:r<70?1:0};
 function partnerFinance(P){
-  let c=partnerCls(P),e=EM();
-  return [{inc:120*12*e,exp:900*12*e},{inc:680*12*e,exp:520*12*e},{inc:1500*12*e,exp:300*12*e}][c];
+  let c=partnerCls(P),b=econBench();
+  return [
+    {inc:+(b.sal*0.55).toFixed(3),exp:+(b.d*0.75+b.c*0.6).toFixed(3)},
+    {inc:+(b.sal*1.15).toFixed(3),exp:+(b.d*0.7+b.c*0.6).toFixed(3)},
+    {inc:+(b.sal*2.4).toFixed(3),exp:+(b.d*0.8+b.c*0.8).toFixed(3)}
+  ][c];
 }
 function partnerProfile(){
   let P=S.pt;if(!P)return;
@@ -1431,8 +1484,12 @@ function use(fx,l,noTurnCost,cat){
 }
 let TV="",ED="";
 const GATE={0:{3:2,4:3},2:{3:1},3:{2:2,3:3,4:3,5:4},29:{3:2,4:3},30:{2:1,3:2,4:3}};
-const STD=950;
-function pay(cid,l){let c=CAR[cid],n=c[1].split("|").length,f=Math.min(1.6,Math.max(.7,c[3]/2000));return l<n-3?Math.round(STD*1.1):Math.round(STD*[1.5,2.2,3.1][l-(n-3)]*f)}
+const STD=125;
+function pay(cid,l){
+  let c=CAR[cid],n=c[1].split("|").length,f=Math.min(1.75,Math.max(.75,c[3]/1600));
+  let mult=l<n-3?(1.05+l*0.18):[1.45,2.1,3.0][l-(n-3)];
+  return Math.max(12,Math.round(STD*mult*f));
+}
 const ADV=[["ဘွဲ့လွန်လက်မှတ် (PGD)",1,500,1],["မဟာဘွဲ့",2,1500,2],["ပါရဂူဘွဲ့ (PhD)",4,1200,3],["ဘွဲ့လွန်သုတေသန (Postdoc)",2,500,4]];
 const CERTS=[["စာရင်းကိုင်လက်မှတ်သင်တန်း",1,300,"acc"],["IT လက်မှတ်သင်တန်း",1,400,"it"],["သူနာပြုသင်တန်း",2,500,"nurse"],["သတင်းမီဒီယာသင်တန်း",1,300,"media"],["ဂရပ်ဖစ်ဒီဇိုင်းသင်တန်း",1,350,"design"],["ဟိုတယ်/ဧည့်ဝန်ဆောင်သင်တန်း",1,300,"hotel"],["ခရီးသွားလမ်းညွှန်လိုင်စင်သင်တန်း",1,300,"tour"],["ရေကြောင်းသင်တန်း",2,600,"sea"],["ချက်ပြုတ်ရေးသင်တန်း",1,250,"chef"]];
 const HM=(...k)=>()=>S.deg&&k.includes(MJ[S.deg-1].j),CT=id=>()=>(S.ct||[]).includes(id),OR=(...f)=>()=>f.some(x=>x());
@@ -1449,32 +1506,35 @@ CAR[24][2]=()=>HM("sci","eng")()&&S.lang>=2;
 CAR[25][2]=OR(CT("sea"),HM("eng"));
 
 const LF={
-  h:[["အခန်းငယ်ငှားနေမယ်",650],["တိုက်ခန်းငှားနေမယ်",1650],["အိမ်ကောင်းငှားနေမယ်",3900]],
-  d:[["ရိုးရိုးစားမယ်",420],["ပုံမှန်စားမယ်",780],["ကောင်းကောင်းစားမယ်",1450]],
-  c:[["ရိုးရိုးဝတ်မယ်",140],["ပုံမှန်ဝတ်မယ်",340],["လှလှပပဝတ်မယ်",760]]
+  h:[["အခန်းငယ်/အဆောင် ငှားနေမယ်",0.72],["တိုက်ခန်း ပုံမှန်ငှားနေမယ်",1.0],["အိမ်ကောင်း/ကွန်ဒို ငှားနေမယ်",1.75]],
+  d:[["ချွေတာပြီး ရိုးရိုးစားမယ်",0.78],["ပုံမှန် အာဟာရပြည့် စားမယ်",1.0],["ကောင်းကောင်းမွန်မွန် စားမယ်",1.45]],
+  c:[["ရိုးရိုးသားသား ဝတ်မယ်",0.75],["ပုံမှန် သပ်သပ်ရပ်ရပ် ဝတ်မယ်",1.0],["ခေတ်မီ လှလှပပ ဝတ်မယ်",1.6]]
 };
+function lifestyleAnnualCost(k, idx){
+  let b=econBench(), mult=(S&&S.lfMult&&S.lfMult[k])||1;
+  let base=k==="h"?(S&&S.house?b.h*[0.12,0.22,0.38][idx]:b.h*LF.h[idx][1]):k==="d"?b.d*LF.d[idx][1]:b.c*LF.c[idx][1];
+  return +(base*mult).toFixed(3);
+}
 
 function applyLifestyleYearly(){
   S.lf=S.lf||{h:1,d:1,c:1};
   S.lfMult=S.lfMult||{h:1,d:1,c:1};
-  let L=S.lf, e=EM();
-  let rates=[0.95, 0.99, 1.02];
+  let L=S.lf;
+  let rates=[0.97, 1.0, 1.02];
 
   ["h","d","c"].forEach(k=>{
     let idx=L[k]||0;
-    S.lfMult[k]=Math.max(0.25, Math.min(3.5, (S.lfMult[k]||1) * rates[idx]));
+    S.lfMult[k]=Math.max(0.75, Math.min(1.6, (S.lfMult[k]||1) * rates[idx]));
   });
 
-  let hBase=S.house?[40,100,220][L.h||0]:LF.h[L.h||0][1];
-  let hCost=Math.round(hBase * 12 * e * S.lfMult.h);
-  let dCost=Math.round(LF.d[L.d||0][1] * 12 * e * S.lfMult.d);
-  let cCost=Math.round(LF.c[L.c||0][1] * 12 * e * S.lfMult.c);
-  let f=(S.ab?1+.25*S.ab.mu:1) * ((S.uni&&S.a<26)?.55:1);
-  let tot=Math.round((hCost+dCost+cCost)*f);
-  let share=x=>Math.round(x*f);
-  mv(-share(hCost),S.house?"အိမ်ပိုင်သက်သာ နေအိမ်စရိတ် (တစ်နှစ်စာ)":"အိမ်ငှားခ/နေအိမ်စရိတ် (တစ်နှစ်စာ)","နေအိမ်");
-  mv(-share(dCost),"အစားအသောက် (တစ်နှစ်စာ)","အစားအသောက်");
-  mv(-share(cCost),"အဝတ်အစား (တစ်နှစ်စာ)","အဝတ်အစား");
+  let f=(S.ab?1+.25*S.ab.mu:1) * ((S.uni&&S.a<26)?.45:1);
+  let share=x=>+(x*f).toFixed(3);
+  let hCost=share(lifestyleAnnualCost("h",L.h||0));
+  let dCost=share(lifestyleAnnualCost("d",L.d||0));
+  let cCost=share(lifestyleAnnualCost("c",L.c||0));
+  mv(-hCost,S.house?"အိမ်ပိုင် ပြုပြင်ထိန်းသိမ်းစရိတ် (တစ်နှစ်စာ)":"အိမ်ငှားခ/နေအိမ်စရိတ် (တစ်နှစ်စာ)","နေအိမ်");
+  mv(-dCost,"အစားအသောက်စရိတ် (တစ်နှစ်စာ)","အစားအသောက်");
+  mv(-cCost,"အဝတ်အစားစရိတ် (တစ်နှစ်စာ)","အဝတ်အစား");
 
   let hIdx=L.h||0;
   let hBondDelta=hIdx===0?-3:hIdx===1?1:4;
@@ -1497,17 +1557,17 @@ function applyLifestyleYearly(){
 
 function living(){
   applyLifestyleYearly();
-  let e=EM();
+  let b=econBench();
   if(S.mar&&S.pt){
     let pf=partnerFinance(S.pt);
-    mv(Math.round(pf.inc),"အိမ်ထောင်ဖက် ဝင်ငွေ (တစ်နှစ်စာ)","အခြားဝင်ငွေ");
-    mv(-Math.round(pf.exp),"အိမ်ထောင်ဖက် စျေးဖိုး/အိမ်စားရိတ် (တစ်နှစ်စာ)","အခြားစရိတ်");
+    mv(pf.inc,"အိမ်ထောင်ဖက် ဝင်ငွေ (တစ်နှစ်စာ)","အခြားဝင်ငွေ");
+    mv(-pf.exp,"အိမ်ထောင်ဖက် စားဝတ်နေရေးစရိတ် (တစ်နှစ်စာ)","အခြားစရိတ်");
   }
   S.kids.forEach(k=>{
     let age=S.y-k.by;
-    if(age<22)mv(-Math.round((age<6?380:540)*12*e),"ကလေး စျေးဖိုး/အိမ်စားရိတ် (တစ်နှစ်စာ)","သားသမီးစရိတ်");
+    if(age<22)mv(-+((age<6?b.d*0.35:b.d*0.5+b.c*0.4)).toFixed(3),"သားသမီး စားဝတ်နေရေးနှင့် ပညာစရိတ် (တစ်နှစ်စာ)","သားသမီးစရိတ်");
   });
-  if(S.a>=25)(S.par||[]).forEach(p=>{if(p.al&&S.y-p.by>60)mv(-Math.round(280*12*e),"မိဘထောက်ပံ့စရိတ် (တစ်နှစ်စာ)","အခြားစရိတ်")});
+  if(S.a>=25)(S.par||[]).forEach(p=>{if(p.al&&S.y-p.by>60)mv(-+(b.d*0.3).toFixed(3),"မိဘထောက်ပံ့စရိတ် (တစ်နှစ်စာ)","အခြားစရိတ်")});
 }
 
 function eduYear(){
@@ -1565,19 +1625,19 @@ function cvCard(){
   return `<div class="c"><b>📄 ကိုယ်ရေးရာဇဝင် (CV)</b><br>ပညာ - ${S.deg?MJ[S.deg-1].n+" ဘွဲ့"+(S.ad?" · "+["","ဘွဲ့လွန်လက်မှတ်","မဟာဘွဲ့","ပါရဂူဘွဲ့","ပါရဂူလွန်သုတေသန"][S.ad]:""):S.mu?"အခြေခံပညာအောင်":"မအောင်သေး"}<br>Scholarship - ${schol}<br>သင်တန်းလက်မှတ် - ${(S.ct||[]).length?CERTS.filter(c=>S.ct.includes(c[3])).map(c=>c[0]).join("၊ "):"မရှိ"}<br>အလုပ်အတွေ့အကြုံ ${BN(S.ex)} နှစ် · နိုင်ငံခြားအတွေ့အကြုံ ${S.rt?"ရှိ":"မရှိ"}<br>တူရိယာ - ${INS.filter(x=>insLv(x[0])>0).map(x=>x[1]+" အဆင့် "+BN(insLv(x[0]))).join("၊ ")||"မရှိ"}<br>${smAvail()?`လူမှုကွန်ယက် ကြည့်ရှုသူ ${BN(smTotal())}<br>`:""}ဘာသာစကား - ${LG.filter(g=>S.lg[g[1]].lv).map(g=>S.lg[g[1]].best).join("၊ ")||"လက်မှတ်မရှိ"}${teachableLangs().length?" · 🗣️ ဘာသာစကားဆရာလုပ်နိုင်":""}</div>`;
 }
 function majorCheck(i){
-  let m=MJ[i],fd=S.y>=2030?5:0,q=m.min-fd;
-  if(m.s!=="*"&&m.s!==S.st)return {ok:false,reason:!S.st?"သိပ္ပံ/ဝိဇ္ဇာ တွဲမရွေးရသေးဘူး။":`${m.s==="s"?"သိပ္ပံ":"ဝိဇ္ဇာ"}တွဲသာ လက်ခံတယ် (မင်းက ${S.st==="s"?"သိပ္ပံ":"ဝိဇ္ဇာ"}တွဲ)။`};
-  if(m.c&&S.rg&&S.m<4000&&!fd&&!S.ab)return {ok:false,reason:"မြို့ကြီးတက္ကသိုလ်ဆိုရင် ပြောင်းတက်စရိတ် ၄သိန်း လိုတယ်။ ငွေမလောက်ဘူး။"};
-  if((S.mk||0)/6<q)return {ok:false,reason:`အမှတ်မမီလို့ ပယ်ချခံရတယ် - လိုအပ် ${BN(Math.round(q*6))}/၆၀၀၊ ရရှိ ${BN(S.mk||0)}/၆၀၀ သာ ရှိတယ်။ ${MJ.some(x=>x.low)?"အနိမ့်ဆုံး ဒီပလိုမာကို ရွေးနိုင်ပါတယ်။":""}`};
+  let m=MJ[i],fd=S.y>=2030?5:0,q=Math.max(40,(m.min||40)-fd),moveCost=+(econBench().sal*0.8).toFixed(3);
+  if(m.s!=="*"&&m.s!==S.st)return {ok:false,reason:!S.st?"သိပ္ပံ/ဝိဇ္ဇာ တွဲမရွေးရသေးပါ။":`${m.s==="s"?"သိပ္ပံ":"ဝိဇ္ဇာ"}တွဲသာ လက်ခံပါသည် (သင်သည် ${S.st==="s"?"သိပ္ပံ":"ဝိဇ္ဇာ"}တွဲဖြစ်သည်)။`};
+  if(m.c&&S.rg&&S.m<moveCost&&!fd&&!S.ab)return {ok:false,reason:`မြို့ကြီးတက္ကသိုလ် ပြောင်းတက်စရိတ် ${K(moveCost)} လိုအပ်ပါသည်။ လက်ကျန်ငွေ မလောက်သေးပါ။`};
+  if((S.mk||0)/6<q)return {ok:false,reason:`အမှတ်မမီသဖြင့် လျှောက်ထား၍ မရပါ - လိုအပ် ${BN(Math.round(q*6))}/၆၀၀၊ ရရှိ ${BN(S.mk||0)}/၆၀၀ သာ ရှိပါသည်။`};
   return {ok:true,reason:""};
 }
 function bachUI(){
   if(S.a>=45)return `<div class="c">အသက် ၄၅ ကျော်နေပြီဖြစ်၍ တက္ကသိုလ်ဘွဲ့သစ် လျှောက်ထားရန် မသင့်တော်တော့ပါ။</div>`;
-  if(S.deg)return `<div class="c">ရိုးရိုးဘွဲ့ ရပြီးသားပါ။ မဟာဘွဲ့/ပါရဂူကို နောက်မီနူးမှာ ရွေးပါ။</div>`;
-  if(S.uni)return `<div class="c">တက္ကသိုလ် တက်နေတုန်းပါ။</div>`;
-  if(!S.mu)return `<div class="c">ဆယ်တန်း/ဆယ့်နှစ်တန်း အောင်မှ လျှောက်လို့ရမယ်။</div>`;
-  return `<div class="c"><b>ဘာသာရပ်ရွေးရန်</b> (စာမေးပွဲရမှတ် ${BN(S.mk||0)}/၆၀၀)<br><small>🏙️ မြို့ကြီးတက္ကသိုလ်ဆိုရင် နယ်ကလာသူအတွက် စရိတ်ပိုများတယ်။ အမှတ်နည်းရင် အနိမ့်ဆုံး ဒီပလိုမာကို ရွေးလို့ရပါတယ်။</small></div>`+MJ.map((m,i)=>{
-    let ck=majorCheck(i),need=Math.round((m.min-(S.y>=2030?5:0))*6);
+  if(S.deg)return `<div class="c">ရိုးရိုးဘွဲ့ ရပြီးသားဖြစ်ပါသည်။ မဟာဘွဲ့/ပါရဂူကို ဘွဲ့လွန်မီနူးတွင် ရွေးချယ်ပါ။</div>`;
+  if(S.uni)return `<div class="c">တက္ကသိုလ် တက်ရောက်နေဆဲ ဖြစ်ပါသည်။</div>`;
+  if(!S.mu)return `<div class="c">အခြေခံပညာအထက်တန်း စာမေးပွဲ အောင်မြင်ပြီးမှ လျှောက်ထားနိုင်ပါမည်။</div>`;
+  return `<div class="c"><b>ဘာသာရပ် ရွေးချယ်ရန်</b> (စာမေးပွဲရမှတ် ${BN(S.mk||0)}/၆၀၀)<br><small>🏙️ မြို့ကြီးတက္ကသိုလ်များသည် နယ်မှလာသူများအတွက် စရိတ်ပိုများပါသည်။ အမှတ်နည်းပါက အသက်မွေးဝမ်းကျောင်း ဒီပလိုမာ (အနည်းဆုံး ၂၄၀/၆၀၀) ကို ရွေးချယ်နိုင်ပါသည်။</small></div>`+MJ.map((m,i)=>{
+    let ck=majorCheck(i),need=Math.round(Math.max(40,(m.min||40)-(S.y>=2030?5:0))*6);
     return `<button onclick="ua(${i})" ${ck.ok?"":"disabled"}>${m.n} (အနည်းဆုံး ${BN(need)}/၆၀၀)${m.c?" 🏙️":""}${m.low?" · အနိမ့်ဆုံး":""}${ck.ok?"":`<small class="req">${ck.reason}</small>`}</button>`;
   }).join("");
 }
@@ -1888,8 +1948,10 @@ function un(i){let f=[{w:3,sc:1},{m:300,s:1},{s:2,f:1},{c:1,m:-300}][i];if(i==3)
 function ua(i){
   let ck=majorCheck(i);
   if(!ck.ok){sfx("bad");return alert(ck.reason)}
-  let m=MJ[i];S.uni=1;S.mj=i+1;S.uy=0;S.m-=m.c&&S.rg?800:300;
-  sfx("levelup");lg(`🎓 ${m.n} (${eraOrg("uni")}) ဝင်ခွင့်ရပြီ။`);view();
+  let m=MJ[i],fee=+(econBench().sal*(m.c&&S.rg?0.2:0.08)).toFixed(3);
+  S.uni=1;S.mj=i+1;S.uy=0;
+  if(fee>0)mv(-fee,"ပညာရေးစရိတ်","ပညာရေးစရိတ်",true);
+  sfx("levelup");lg(`🎓 ${m.n} (${eraOrg("uni")}) ဝင်ခွင့်ရရှိလိုက်ပြီ။`);view();
 }
 
 function ja(i,b){
@@ -1916,16 +1978,27 @@ function ja(i,b){
   }else{sfx("bad");lg("❌ "+j[0]+" လျှောက်တာ မအောင်မြင်ဘူး။","r")}
   view();
 }
+function bzCost(i){
+  let mult=[1.1,0.75,0.55][i]||0.8;
+  return Math.max(0.05,+(econBench().sal*mult).toFixed(3));
+}
 function bz(i){
-  if(S.jobBan)return alert("စိတ်ရောဂါကုမှုအပြီး လုပ်ငန်းစတင်ခွင့် မရတော့ပါ။");
+  if(S.jobBan)return alert("စိတ်ရောဂါကုမှုအပြီး ကိုယ်ပိုင်လုပ်ငန်း စတင်ခွင့် မရတော့ပါ။");
   if(S.job)return alert("လက်ရှိအလုပ်ကနေ အရင်ထွက်ပြီးမှ ကိုယ်ပိုင်လုပ်ငန်း စတင်နိုင်မယ်။");
-  if(S.a<18)return alert("အသက် ၁၈ ပြည့်မှ လုပ်ငန်းစတင်နိုင်မယ်။");
-  let b=BZ[i],paid=Math.min(S.m,b[1]),loan=null;
-  if(b[1]>paid&&bizLoanCap()-totalDebt()<b[1]-paid)return alert("ရင်းနှီးငွေ မလောက်ဘူး။ ဘဏ်ချေးငွေ ကန့်သတ်ချက်လည်း ပြည့်နေပြီ။");
+  if(S.a<18)return alert("အသက် ၁၈ ပြည့်မှ ကိုယ်ပိုင်လုပ်ငန်း စတင်နိုင်မယ်။");
+  let b=BZ[i],cap=bzCost(i),paid=Math.min(S.m,cap),loan=null;
+  if(cap>paid&&bizLoanCap()-totalDebt()<cap-paid)return alert("ရင်းနှီးငွေ မလောက်သေးပါ။ ဘဏ်ချေးငွေ ကန့်သတ်ချက်လည်း ပြည့်နေပါတယ်။");
   if(paid>0)mv(-paid,"လုပ်ငန်းရင်းနှီးမြှုပ်နှံ","လုပ်ငန်းရင်းနှီးမြှုပ်နှံ",true);
-  if(b[1]>paid)loan=businessLoan(b[1]-paid);
-  S.job={n:b[0]+" - "+BLD[0]+" ("+eraOrg("biz")+")",s:0,b:1,cap:b[1],lvl:0,pf:0,loanId:loan&&loan.id};
-  S.co=[];sfx("levelup");lg("🏪 "+b[0]+" လုပ်ငန်းစထောင်ပြီ။"+(loan?" (ဘဏ်ချေးငွေပါ စတင်တယ်။)":""));view();
+  if(cap>paid)loan=businessLoan(cap-paid);
+  S.job={
+    n:b[0]+" - "+BLD[0]+" ("+eraOrg("biz")+")",
+    s:0,b:1,cap,baseCap:cap,lvl:0,pf:0,lossStreak:0,
+    ops:{quality:1,marketing:1,staff:0,stock:3,reputation:1,priceTier:1},
+    loanId:loan&&loan.id
+  };
+  S.co=[];sfx("levelup");
+  lg("🏪 "+b[0]+" လုပ်ငန်း စတင်လိုက်ပြီ။ ဈေးကွက်ကို သေချာစီမံပြီး အမြတ်ထွက်အောင် ကြိုးစားပါ။"+(loan?" (ဘဏ်ချေးငွေဖြင့် စတင်ထားသည်။)":""));
+  view();
 }
 function jw(q){
   if(q){
@@ -1998,7 +2071,7 @@ function pick(){
   if(S.a==ma-2&&!S.dr&&!S.st)return mk("တွဲရွေးရမယ့်အချိန် ရောက်ပြီ။",[["သိပ္ပံတွဲ",()=>{S.st="s";return{}}],["ဝိဇ္ဇာတွဲ",()=>{S.st="a";return{}}]]);
   if(S.rg==1&&S.f==0&&S.a>=8&&S.a<=ma&&!S.dr&&R(10)<2)return mk("ဆင်းရဲတဲ့ ကျေးလက်မိသားစုမှာ ကျောင်းစရိတ် ခက်ခဲလာတယ်။",[["မိသားစုကို ကူရင်း ဆက်တက်မယ်",{m:200,h:-2,w:1}],["ကျောင်းထွက်မယ်",()=>{S.dr=1;return{m:300}}]]);
   if(H[S.y])return hv(H[S.y]);
-  let dzChance=S.h>65?6:16;
+  let dzChance=S.h>=65?2:S.h>=40?5:9;
   let dz=R(100)<dzChance?dis():null;if(dz)return dz;
   let hb=(S.a>=12&&S.a<=55&&R(100)<18)?habEv():null;if(hb)return hb;
   let L=E.filter(e=>S.a>=e.a[0]&&S.a<=e.a[1]&&(!e.c||e.c())),p=[];
@@ -2074,7 +2147,7 @@ const TW={c:["ရန်ကုန်","မန္တလေး","နေပြည်
 const ETW={1:["တောင်ကြီး","လားရှိုး","ကျိုင်းတုံ"],2:["ဖားအံ","မြဝတီ","ကော့ကရိတ်"],3:["မြစ်ကြီးနား","ဗန်းမော်","ပူတာအို"],4:["စစ်တွေ","ကျောက်ဖြူ","မြောက်ဦး"],5:["မော်လမြိုင်","ရေး","သထုံ"],6:["ဟားခါး","ဖလမ်း","ထန်တလန်"]};
 const town=(e,rg)=>{let a=(e>0&&e<7&&R(10)<7)?ETW[e]:(rg==0?TW.c:rg==1?TW.r:TW.x);return a[R(a.length)]};
 const EA=[[1920,"",1],[2030,"ဖက်ဒရယ်ဒီမိုကရေစီ ပြုပြင်ရေးခေတ် စတင်လာပြီ။ (စိတ်ကူးဇာတ်လမ်း)",1.1],[2040,"တိုးတက်ရေးပါတီခေတ် စတင်လာပြီ။ (စိတ်ကူးဇာတ်လမ်း)",1.8],[2050,"အာဆီယံတွင် တည်ငြိမ်ငြိမ်းချမ်းသော နိုင်ငံအဖြစ် ရပ်တည်လာပြီ။",3],[2100,"အခြေခံအဆောက်အအုံနှင့် နည်းပညာ ဖွံ့ဖြိုးတိုးတက်လာပြီ။",5.5],[2200,"ဘက်မလိုက် ငြိမ်းချမ်းသော နိုင်ငံအဖြစ် ဆက်လက်ရပ်တည်နေသည်။",4.2],[2300,"ငြိမ်းချမ်းပြည့်စုံသော နိုင်ငံတစ်ခု ဖြစ်လာပြီ။",6.5]];
-const EM=()=>{let m=1;EA.forEach(e=>{if(S.y>=e[0])m=e[2]});return m};
+const EM=()=>+(econBench().sal/1500).toFixed(4);
 function era(){let e=EA.filter(e=>S.y>=e[0]).pop();if(e&&e!=S.eo){S.eo=e;if(e[1])lg("🌏 "+e[1],"r")}S.kids.forEach(k=>{k.rel=cl(k.rel-1);let g=S.y-k.by;if(g>=6&&g<=17)k.edu=Math.min(10,k.edu+(S.f>=1||S.m>3000?.6:.3))});S.sr=cl(S.sr-1);parents()}
 
 const KV=[["စာမေးပွဲရလဒ် မကောင်းဘဲ ပြန်လာတယ်။",[["ကြိုးစားထားတာကို ချီးကျူးပြီး အကြောင်းရင်းကို အတူရှာမယ်",8,5,"ကြိုးစားအားထုတ်မှုကို အသိအမှတ်ပြုပေးရင် ကလေးက စိတ်ဓာတ်တက်တယ်။"],["ဆူပြီး တခြားကလေးနဲ့ နှိုင်းယှဉ်မယ်",-10,-3,"နှိုင်းယှဉ်ခံရရင် ကလေးက ကိုယ့်ကိုယ်ကို ယုံကြည်မှု လျော့တတ်တယ်။"],["မမေးဘဲ ဒီအတိုင်း ထားလိုက်မယ်",-4,-1,"ဂရုမစိုက်မိရင် ကလေးနဲ့ ဝေးကွာသွားတတ်တယ်။"]]],
@@ -2273,28 +2346,33 @@ function cit(){S.end=1;S.endingType="citizenship";S.deathCause="";S.kids=[];sfx(
 
 const HB={smoke:["ဆေးလိပ်သောက်ဖို့",{h:-2,m:-120},"ဆေးလိပ်"],alc:["အရက်သောက်ဖို့",{h:-2,s:-1,m:-200},"အရက်"],gam:["ကံစမ်းမဲ/လောင်းကစားလုပ်ဖို့",{m:-400,s:-1},"လောင်းကစား"],drug:["မူးယစ်ဆေးသုံးဖို့",{h:-5,m:-500,s:-3},"မူးယစ်ဆေး"]};
 function habEv(){let ks=Object.keys(HB).filter(k=>!S.hb[k]);if(!ks.length)return null;let k=ks[R(ks.length)],h=HB[k];return {t:`သူငယ်ချင်း/အသိုင်းအဝိုင်းက ${h[0]} တိုက်တွန်းနေတယ်။`,o:[["ငြင်းပြီး ရှောင်မယ်",{s:2}],["စမ်းကြည့်မယ်",()=>{S.hb[k]=1;if(k=="drug"){S.k++;S.badHistory=(S.badHistory||0)+1}return{s:1}}]]}}
-const DZ=[["သွေးလွန်တုပ်ကွေး","a",()=>1,300,3],["ငှက်ဖျား","a",()=>S.rg>0,200,3],["တီဘီ (ဆေး ၆ လ ပုံမှန်သောက်ရမယ်)","a",()=>S.a>=8,500,6],["သွေးတိုးရောဂါ","c",()=>S.a>=35&&R(100)<30+(S.dt<-2?25:0)-(S.dt>3?15:0)+(S.hb.smoke?10:0)],["ဆီးချိုရောဂါ","c",()=>S.a>=35&&R(100)<25+(S.dt<-2?30:0)-(S.dt>3?15:0)],["အဆုတ်ရောဂါ (ဆေးလိပ်ကြောင့်)","c",()=>S.hb.smoke&&S.a>=35],["အသည်းရောဂါ (အရက်ကြောင့်)","c",()=>S.hb.alc&&S.a>=30],["နှလုံးရောဂါ","c",()=>S.a>=50&&R(100)<40]];
-DZ.push(
- ["ပြင်းထန်တုပ်ကွေး","a",()=>1,220,3],
- ["အစာအဆိပ်သင့်ခြင်း","a",()=>1,180,2],
- ["အဆုတ်ရောင်ရောဂါ","a",()=>S.a<12||S.a>60,500,5],
- ["ကျောက်ကပ်ရောဂါ","c",()=>S.a>=50&&R(100)<10],
- ["နာတာရှည် အဆုတ်ရောဂါ","c",()=>S.hb.smoke&&S.a>=45],
- ["နှလုံးသွေးကြောရောဂါ","c",()=>S.a>=45&&R(100)<12],
- ["ကင်ဆာ","c",()=>S.a>=50&&R(100)<4]
-);
+const DZ=[
+  ["ရာသီတုပ်ကွေး (အဖျားတက်ခြင်း)","a",()=>1,0.08,2],
+  ["အစာအဆိပ်သင့်ခြင်း (ဝမ်းလျှောခြင်း)","a",()=>1,0.07,2],
+  ["သွေးလွန်တုပ်ကွေး","a",()=>S.y>=1970,0.18,3],
+  ["ငှက်ဖျားရောဂါ","a",()=>S.rg>0,0.14,3],
+  ["အစာအိမ်ရောင်ရမ်းခြင်း (Gastritis)","a",()=>S.a>=16,0.12,2],
+  ["တီဘီရောဂါ (ဆေး ၆ လ ပုံမှန်သောက်ရန်)","a",()=>S.a>=12&&S.h<55,0.28,5],
+  ["သွေးတိုးရောဂါ","c",()=>S.a>=38&&R(100)<18+(S.dt<-2?15:0)-(S.dt>3?10:0)+(S.hb.smoke?8:0)],
+  ["ဆီးချိုရောဂါ","c",()=>S.a>=38&&R(100)<15+(S.dt<-2?18:0)-(S.dt>3?10:0)],
+  ["အသည်းအဆီဖုံး/အသည်းရောဂါ","c",()=>S.hb.alc&&S.a>=32],
+  ["နာတာရှည် အဆုတ်ရောဂါ","c",()=>S.hb.smoke&&S.a>=40],
+  ["နှလုံးသွေးကြောရောဂါ","c",()=>S.a>=52&&R(100)<14],
+  ["ကျောက်ကပ်ရောဂါ","c",()=>S.a>=55&&R(100)<8]
+];
 function dis(){
   S.cz=S.cz||{};
   let L=DZ.filter(d=>(d[1]=="a"||S.cz[d[0]]===undefined)&&d[2]());
   if(!L.length)return null;
-  let d=L[R(L.length)],n=d[0];
-  if(d[1]=="a")return {t:`🤒 ${n} ဝင်နေတယ်။`,o:[
-    ["ကျန်းမာရေးဌာနမှာ စစ်ဆေးကုသမယ် (၁ နှစ်)",()=>{hospitalize(n,"minor");return {h:-1,m:-d[3]}}],
-    ["အိမ်မှာနားပြီး အခြေအနေကို စောင့်ကြည့်မယ်",()=>{let severe=R(100)<d[4]*5;if(severe){S.lastDisease=n;S.lastDiseaseYear=S.y}return severe?{h:-25,m:-d[3]*5}:{h:-6}}]
+  let d=L[R(L.length)],n=d[0],cost=+(d[3]*econBench().sal).toFixed(3);
+  if(d[1]=="a")return {t:`🤒 ${n} ဖြစ်နေလို့ နေမကောင်း ဖြစ်နေတယ်။`,o:[
+    ["ဆေးခန်းပြပြီး ဆေးသေချာသောက်မယ်",()=>{return {h:-1,m:-cost,s:1}}],
+    ["ဆေးရုံတက်ပြီး သေချာကုသမယ်",()=>{hospitalize(n,"minor");return {h:2,m:-cost}}],
+    ["အိမ်မှာပဲ အနားယူပြီး ကြည့်မယ်",()=>{let severe=R(100)<d[4]*4;if(severe){S.lastDisease=n;S.lastDiseaseYear=S.y}return severe?{h:-16,m:-(cost*2.5)}:{h:-4}}]
   ]};
-  return {t:`🩺 ${n} ရှိနေတာ စစ်တွေ့ရတယ်။`,o:[
-    ["ဆရာဝန်နဲ့ ကုသမှုအစီအစဉ်ချမယ်",()=>{S.cz[n]=1;return{m:-200,h:-1}}],
-    ["မကုဘဲထားရင် ဘာဖြစ်နိုင်လဲ သိအောင် မေးမယ်",()=>{S.cz[n]=0;return{w:1}}]
+  return {t:`🩺 ဆေးစစ်ချက်အရ ${n} စတင်တွေ့ရှိရတယ်။`,o:[
+    ["ဆရာဝန်ညွှန်ကြားချက်အတိုင်း ပုံမှန်ဆေးသောက်မယ်",()=>{S.cz[n]=1;return{m:-cost,h:1,s:1}}],
+    ["အစားအသောက်နဲ့ လေ့ကျင့်ခန်းပဲ အရင်ပြင်မယ်",()=>{S.cz[n]=0;return{w:1,h:-2}}]
   ]};
 }
 
@@ -2570,31 +2648,44 @@ E.push({a:[25,75],wt:2,c:()=>S.ab&&(S.par||[]).some(p=>p.al&&S.y-p.by>=60),t:"�
 function jobYear(){
   let j=S.job;
   if(j.b){
-    j.ops=j.ops||{quality:1,marketing:0,staff:0,stock:2,reputation:0};
-    let o=j.ops;
-    let chance=Math.max(15,Math.min(88,40+S.w*.25+S.s*.2+skillLevel("trade")*3+o.quality*2+o.marketing*2+o.staff*2+(o.reputation||0)*2-(S.y>=2021&&S.y<2030?15:0)-(o.stock<=0?25:0)));
+    j.ops=j.ops||{quality:1,marketing:1,staff:0,stock:3,reputation:1,priceTier:1};
+    let o=j.ops, tier=o.priceTier||1;
+    let demandBoost=(tier===0?0.12:tier===2?-0.10:0);
+    let priceMult=(tier===0?0.85:tier===2?1.25:1.0);
+    let chance=Math.max(18,Math.min(86,44+S.w*.2+S.s*.18+skillLevel("trade")*3+o.quality*2.5+o.marketing*2+o.staff*2+(o.reputation||0)*2.5+demandBoost*100-(S.y>=2021&&S.y<2030?10:0)-(o.stock<=0?22:0)));
     let win=R(100)<chance;
-    let margin=win?(0.3+R(5)/10+o.quality*.025+o.marketing*.012+o.staff*.01+skillLevel("trade")*.01+(o.stock>0?.04:0)):-.3;
-    let v=Math.round(j.cap*margin);
-    if(o.stock>0)o.stock=Math.max(0,o.stock-1);else v=Math.round(v*.65);
-    if(o.staff>0)v=Math.round(v-o.staff*j.cap*.025);
-    mv(v,v>0?"လုပ်ငန်းအမြတ်":"လုပ်ငန်းအရှုံး");j.pf=(j.pf||0)+v;
+    let baseMargin=win?(0.18+(R(35)/100)+o.quality*0.03+o.marketing*0.015+o.staff*0.015+skillLevel("trade")*0.015+(o.stock>0?0.05:-0.12)):-(0.22+R(18)/100);
+    let v=+(j.cap*baseMargin*priceMult).toFixed(3);
+    if(o.stock>0)o.stock=Math.max(0,o.stock-1);
+    if(o.staff>0)v=+(v-o.staff*j.cap*0.03).toFixed(3);
+    mv(v,v>0?"လုပ်ငန်းအမြတ်":"လုပ်ငန်းအရှုံး",v>0?"လုပ်ငန်းအမြတ်":"လုပ်ငန်းရင်းနှီးမြှုပ်နှံ");
+    j.pf=+((j.pf||0)+v).toFixed(3);
+    j.lossStreak=v<0?(j.lossStreak||0)+1:0;
     j.mgmt=bizManagement(j);let bl=findBizLoan();
     if(bl&&v>0&&j.mgmt>=55){
-      let relief=Math.round(Math.min(bl.bal,v*(j.mgmt>=75?.2:.1)));
+      let relief=+(Math.min(bl.bal,v*(j.mgmt>=75?.2:.1))).toFixed(3);
       if(relief>0){
-        bl.bal-=relief;bl.credit=(bl.credit||0)+1;
+        bl.bal=+(bl.bal-relief).toFixed(3);bl.credit=(bl.credit||0)+1;
         let oldRate=bl.rate;bl.rate=Math.max(4,bl.rate-(j.mgmt>=75?1:0));
-        lg(`🏦 စီမံခန့်ခွဲမှု ${BN(j.mgmt)}% ကောင်းလို့ ဘဏ်က ချေးငွေ ${K(relief)} ပိုပေးဆပ်ပြီး အတိုး ${BN(oldRate)}% → ${BN(bl.rate)}% လျှော့ပေးလိုက်တယ်။`,"r");
+        lg(`🏦 စီမံခန့်ခွဲမှု ${BN(j.mgmt)}% ကောင်းသဖြင့် ဘဏ်ချေးငွေထဲမှ ${K(relief)} ပိုမိုလျှော့ချပေးပြီး အတိုး ${BN(oldRate)}% → ${BN(bl.rate)}% လျှော့ပေးလိုက်သည်။`,"r");
       }
-    }else if(bl&&v<0&&j.mgmt<40){bl.rate=Math.min(12,bl.rate+1);lg("⚠️ လုပ်ငန်းစီမံခန့်ခွဲမှု အားနည်းလို့ ဘဏ်က အတိုး ၁% တိုးလိုက်တယ်။","r")}
-    let nl=Math.min(3,Math.floor(Math.max(0,j.pf)/(j.cap*2)));
-    if(nl>(j.lvl||0)){j.lvl=nl;j.n=j.n.split(" - ")[0]+" - "+BLD[nl]+" ("+eraOrg("biz")+")";sfx("levelup");lg(`📈 ${BLD[nl]} အဆင့် ရောက်လာပြီ။`,"r")}
+    }else if(bl&&v<0&&j.mgmt<40){bl.rate=Math.min(12,bl.rate+1);lg("⚠️ စီမံခန့်ခွဲမှု အားနည်းသဖြင့် လုပ်ငန်းချေးငွေအတိုး ၁% တိုးလာသည်။","r")}
+    let nl=Math.min(3,Math.floor(Math.max(0,j.pf)/Math.max(0.05,j.cap*1.6)));
+    if(nl>(j.lvl||0)){j.lvl=nl;j.cap=+(j.cap*1.25).toFixed(3);j.n=j.n.split(" - ")[0]+" - "+BLD[nl]+" ("+eraOrg("biz")+")";sfx("levelup");lg(`📈 လုပ်ငန်းတိုးတက်လာပြီး ${BLD[nl]} အဆင့် ရောက်ရှိသွားပြီ။`,"r")}
     else if(v>0)sfx("cash");
-    lg(`လုပ်ငန်း ${v>0?"အမြတ်":"ရှုံး"} ${K(v)}`);return;
+    lg(`💼 ဒီနှစ် လုပ်ငန်း${v>0?"အမြတ်":"အရှုံး"} · ${K(Math.abs(v))}${v<0?" ရှုံးသည်":""}`);
+    if(j.pf<-(j.cap*1.35)||(j.lossStreak>=3&&S.m<j.cap*0.1)){
+      let bizName=j.n.split(" - ")[0];
+      S.job=null;S.co=[];
+      S.s=cl(S.s-10,METER_CAP);S.h=cl(S.h-4,METER_CAP);
+      if(S.fm!==null)S.fm=cl(S.fm-8);
+      sfx("bad");
+      lg(`💥 ရှုံးနိမ့်မှုနှင့် စီမံခန့်ခွဲမှု အခက်အခဲများကြောင့် ${bizName} လုပ်ငန်း ပိတ်သိမ်းလိုက်ရပြီ။ စိတ်ဖိစီးမှု တိုးလာသည်။`,"r");
+    }
+    return;
   }
-  let domMult=(j.abroad&&S.ab)?1:0.78;
-  mv(Math.round(j.s*12*EM()*domMult*(S.rt?1.15:1)),"လုပ်ခလစာ (တစ်နှစ်စာ)");S.ex++;if(j.cid>=0)S.exc[j.cid]=(S.exc[j.cid]||0)+1;j.y=(j.y||0)+1;
+  let domMult=(j.abroad&&S.ab)?1.15:1.0;
+  mv(+(j.s*12*EM()*domMult*(S.rt?1.15:1)).toFixed(3),"လုပ်ခလစာ (တစ်နှစ်စာ)");S.ex++;if(j.cid>=0)S.exc[j.cid]=(S.exc[j.cid]||0)+1;j.y=(j.y||0)+1;
   if(j.cid>=0){
     let c=CAR[j.cid],mx=c[1].split("|").length-1,cr=S.co.length?S.co.reduce((a,x)=>a+x.rel,0)/S.co.length:0;
     if(S.w>=50&&j.lvl<mx&&j.y>=2&&S.ad>=((GATE[j.cid]||{})[j.lvl+1]||0)&&(j.p>=1||R(100)<30+S.w*.2+S.ad*4+(cr>=60?10:0))){
@@ -2709,12 +2800,11 @@ function hospitalize(cause,kind){
 }
 function maybeHospital(){
   if(!S||S.end||S.hosp||S.jail||S.mhosp||S.h<=0)return false;
-  let budget=(S.hospBudget==null?1:S.hospBudget);
-  if((S.hospCount||0)>=budget)return false;
-  let guard=S.h>=65?.35:S.h>=45?.7:1;
-  if(R(1000)<48*guard*(S.a>=55?1.4:1))return hospitalize(HOSP_ACC[R(HOSP_ACC.length)],"accident");
-  if(S.h<20&&R(1000)<35)return hospitalize(HOSP_MAJOR[R(HOSP_MAJOR.length)].n,"major");
-  if(S.h<45&&R(1000)<70*guard)return hospitalize(HOSP_MINOR[R(HOSP_MINOR.length)].n,"minor");
+  if((S.hospCount||0)>=1&&S.h>=25)return false;
+  let guard=S.h>=70?.15:S.h>=45?.45:1;
+  if(R(1000)<14*guard*(S.a>=60?1.3:1))return hospitalize(HOSP_ACC[R(HOSP_ACC.length)],"accident");
+  if(S.h<20&&R(1000)<22)return hospitalize(HOSP_MAJOR[R(HOSP_MAJOR.length)].n,"major");
+  if(S.h<35&&R(1000)<28*guard)return hospitalize(HOSP_MINOR[R(HOSP_MINOR.length)].n,"minor");
   return false;
 }
 function hospitalRest(){use({h:4,s:2,m:-60},"ဆေးရုံ - အနားယူမယ်")}
@@ -2794,9 +2884,8 @@ function lfui(standalone){
     +[["h","🏠 နေအိမ်"],["d","🍚 အစားအသောက်"],["c","👘 အဝတ်အစား"]].map(([k,t])=>{
       return `<div class="c"><b>${t}</b> · <small>${meterInfo[k]}</small></div>`
         +LF[k].map((x,j)=>{
-          let baseVal=(k=="h"&&S.house)?[120,260,520][j]:x[1];
-          let cCost=Math.round(baseVal*e*(S.lfMult[k]||1));
-          return `<button class="${L[k]==j?"pri":""}" onclick="S.lf.${k}=${j};view()">${L[k]==j?"✔ ":""}${x[0]} (${K(cCost)}/နှစ်) · ${effLabel[j]}</button>`;
+          let cCost=lifestyleAnnualCost(k,j);
+          return `<button class="${L[k]==j?"pri":""}" onclick="S.lf.${k}=${j};view()">${L[k]==j?"✔ ":""}${x[0]} (${K(cCost)}/နှစ်)</button>`;
         }).join("");
     }).join("")
     +`<div class="c"><b>🏦 ပိုင်ဆိုင်မှု</b><br><small>အိမ်ခြံ ${S.house?"ရှိ":"မရှိ"} · ကား ${S.car?"ရှိ":"မရှိ"} · ရွှေ ${K(S.gold||0)} · စုစုပေါင်း ${K(NW(S))}</small></div>`
@@ -2856,11 +2945,12 @@ function rip(e){let s=document.createElement("span");s.className="rp";s.style.le
 MJ.push(
  {n:"စာရင်းကိုင်နှင့် ဘဏ္ဍာရေး",s:"a",min:56,d:3,j:"biz"},
  {n:"စိတ်ပညာနှင့် လူမှုရေး",s:"a",min:58,d:4,j:"art"},
- {n:"ပတ်ဝန်းကျင်နှင့် ရာသီဥတု",s:"s",min:54,d:4,j:"sci"},
+ {n:"သတင်းမီဒီယာနှင့် ဆက်သွယ်ရေး",s:"a",min:54,d:3,j:"art"},
  {n:"အစားအသောက်နှင့် ဟိုတယ်စီမံခန့်ခွဲမှု",s:"a",min:50,d:3,j:"biz"},
  {n:"ဒေတာသိပ္ပံနှင့် AI",s:"s",min:72,d:4,j:"cs"},
- {n:"လက်မှု/အသက်မွေးဝမ်းကျောင်း ဒီပလိုမာ",s:"*",min:0,d:2,j:"art",low:1}
+ {n:"အသက်မွေးဝမ်းကျောင်း ဒီပလိုမာ",s:"*",min:40,d:2,j:"art",low:1}
 );
+
 CERTS.push(
  ["ဒစ်ဂျစ်တယ်စျေးကွက်သင်တန်း",1,420,"marketing"],
  ["စိုက်ပျိုးရေးနည်းပညာသင်တန်း",1,320,"agri"],
@@ -3036,26 +3126,76 @@ function stage3BusinessUI(){
     <button class="secondary" onclick="stage3Biz('launch')" ${S.T<=0||o.stock<=0?"disabled":""}>🚀 အထူးရောင်းအားလှုပ်ရှားမှု စမယ်</button>
     <div class="c"><b>💡 လုပ်ငန်းအကြံပြုချက်</b><br><small>ကုန်ပစ္စည်းမရှိရင် ရောင်းအားကျနိုင်တယ်။ အရည်အသွေးနဲ့ ဝန်ဆောင်မှုက ဖောက်သည်ယုံကြည်မှုကို တိုးစေတယ်။ ကြော်ငြာအလွန်အကျွံလုပ်ခြင်းထက် အရည်အသွေးနဲ့ ဈေးကွက်ကို ညီမျှအောင် စီမံပါ။</small></div>`;
 }
+function stage3BusinessUI(){
+  ensureGameplayState();let j=S.job;
+  if(!j||!j.b){
+    let employed=!!j;
+    let h=`<div class="c"><b>🏪 ကိုယ်ပိုင်လုပ်ငန်း Tycoon စီမံခန့်ခွဲမှု</b><p>ဈေးနှုန်းမူဝါဒ၊ ကုန်လက်ကျန်၊ အရည်အသွေး၊ ဝန်ထမ်းနဲ့ ရောင်းအားမြှင့်တင်မှုတွေကို ကိုယ်တိုင်ဆုံးဖြတ်ပါ။ ဆုံးရှုံးမှုကြီးရင် သို့မဟုတ် ၃ နှစ်ဆက်တိုက် ရှုံးရင် လုပ်ငန်းပိတ်သိမ်းသွားနိုင်ပါတယ်။</p></div>`;
+    if(employed)return h+`<div class="c">လက်ရှိ <b>${j.n}</b> အလုပ်မှ ထွက်ပြီးမှ ကိုယ်ပိုင်လုပ်ငန်း စတင်နိုင်ပါမည်။</div>`;
+    return h+`<div class="c"><b>လုပ်ငန်းစတင်ရန်</b><small>မိမိငွေဖြင့် စတင်နိုင်သလို လိုအပ်ပါက ဘဏ်ချေးငွေဖြင့်လည်း စတင်နိုင်ပါသည်။</small></div>`
+      +BZ.map((b,i)=>{
+        let cost=bzCost(i);
+        return `<button onclick="bz(${i})" ${S.a<18||S.m+Math.max(0,bizLoanCap()-totalDebt())<cost?"disabled":""}>${b[0]} စတင်မယ် · ${K(cost)}${S.m<cost?" (ဘဏ်ချေးငွေပါမည်)":""}</button>`;
+      }).join("");
+  }
+
+  let bl=findBizLoan();
+  let o=j.ops,cap=j.cap||1,tier=o.priceTier||1;
+  let tierNames=["ဈေးသက်သာ (ဖောက်သည်များ)","မျှတသောဈေး","ပရီမီယံ (အမြတ်နှုန်းမြင့်)"];
+  let rep=Math.max(0,Math.min(100,30+(o.reputation||0)*5+skillLevel("trade")*3)),mgmt=bizManagement(j);
+  let riskPct=Math.min(100,Math.max(0,Math.round((Math.max(0,-(j.pf||0))/(cap*1.35))*100)));
+  return `<div class="c biz-hero"><b>🏪 ${j.n}</b><p>အဆင့် ${BN(j.lvl||0)} · စုစုပေါင်း အမြတ်/ရှုံး <b>${(j.pf||0)>=0?"+":"−"}${K(Math.abs(j.pf||0))}</b></p><small>အရင်းအနှီး ${K(cap)} · ယုံကြည်မှု ${BN(rep)}% · စီမံမှု ${BN(mgmt)}% · ပိတ်သိမ်းအန္တရာယ် ${BN(riskPct)}%</small></div>`
+    +(bl?`<div class="c biz-loan"><b>🏦 လုပ်ငန်းချေးငွေ</b><p>လက်ကျန် <b class="r">${K(bl.bal)}</b> · အတိုး ${BN(bl.rate)}%</p><small>စီမံမှု ၅၅%+ ရှိလျှင် ဘဏ်က ကြွေးပိုလျှော့ပေးပြီး ၇၅%+ တွင် အတိုး ၁% လျှော့ပေးပါသည်။</small></div>`:"")
+    +`<div class="biz-stats"><div><b>⭐ ${BN(o.quality)}</b><small>အရည်အသွေး</small></div><div><b>📦 ${BN(o.stock)}</b><small>ကုန်လက်ကျန်</small></div><div><b>👥 ${BN(o.staff)}</b><small>ဝန်ထမ်း</small></div><div><b>📣 ${BN(o.marketing)}</b><small>ကြော်ငြာ</small></div></div>`
+    +`<div class="c"><b>💲 ဈေးနှုန်းမူဝါဒ - ${tierNames[tier]}</b><br><small>ဈေးနှုန်းမူဝါဒ ပြောင်းခြင်းသည် လှုပ်ရှားမှုအမှတ် မကုန်ပါ။</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">`
+    +tierNames.map((tn,ti)=>`<button class="${tier===ti?"pri":""}" onclick="S.job.ops.priceTier=${ti};view()">${tn}</button>`).join("")
+    +`</div></div>`
+    +`<div class="c"><b>🧰 လုပ်ငန်းလည်ပတ်မှု (၁ လှုပ်ရှားမှုစီ)</b></div>`
+    +`<button onclick="stage3Biz('stock')" ${S.T<=0||S.m<+(cap*.08).toFixed(3)||o.stock>=5?"disabled":""}>📦 ကုန်ပစ္စည်း ဖြည့်မယ် · ${K(+(cap*.08).toFixed(3))}</button>`
+    +`<button onclick="stage3Biz('quality')" ${S.T<=0||S.m<+(cap*.1).toFixed(3)||o.quality>=5?"disabled":""}>⭐ အရည်အသွေး မြှင့်မယ် · ${K(+(cap*.1).toFixed(3))}</button>`
+    +`<button onclick="stage3Biz('marketing')" ${S.T<=0||S.m<+(cap*.06).toFixed(3)||o.marketing>=5?"disabled":""}>📣 ကြော်ငြာမြှင့်တင်မယ် · ${K(+(cap*.06).toFixed(3))}</button>`
+    +`<button onclick="stage3Biz('staff')" ${S.T<=0||S.m<+(cap*.12).toFixed(3)||o.staff>=3?"disabled":""}>👥 ဝန်ထမ်း ခန့်မယ် · ${K(+(cap*.12).toFixed(3))}</button>`
+    +`<button onclick="stage3Biz('research')" ${S.T<=0||S.m<+(cap*.04).toFixed(3)?"disabled":""}>📊 ဈေးကွက်လေ့လာမယ် · ${K(+(cap*.04).toFixed(3))}</button>`
+    +`<button onclick="stage3Biz('expand')" ${S.T<=0||S.m<+(cap*.25).toFixed(3)?"disabled":""}>🏗️ ဆိုင်ခွဲ/အရင်းအနှီး တိုးချဲ့မယ် · ${K(+(cap*.25).toFixed(3))}</button>`
+    +`<button class="secondary" onclick="stage3Biz('launch')" ${S.T<=0||o.stock<=0?"disabled":""}>🚀 အထူးရောင်းအားပွဲ ကျင်းပမယ်</button>`;
+}
 function stage3Biz(action){
-  ensureGameplayState();let j=S.job;if(!j||!j.b)return;let o=j.ops,cap=j.cap||1000,fees={stock:.08,quality:.1,marketing:.06,staff:.12,research:.04,launch:.15},fee=Math.round(cap*fees[action]);
-  if(S.T<=0)return noTurns();if(S.m<fee)return alert("ငွေမလောက်ဘူး။");
-  if(action==="quality"&&o.quality>=5||action==="marketing"&&o.marketing>=5||action==="staff"&&o.staff>=3)return alert("ဒီအဆင့်ရဲ့ အများဆုံးအရေအတွက် ပြည့်နေပြီ။");
-  if(action==="launch"&&o.stock<=0)return alert("အရင်ဆုံး ကုန်ပစ္စည်း ပြန်ဖြည့်ပါ။");
+  ensureGameplayState();let j=S.job;if(!j||!j.b)return;let o=j.ops,cap=j.cap||1,fees={stock:.08,quality:.1,marketing:.06,staff:.12,research:.04,expand:.25,launch:.14},fee=+(cap*fees[action]).toFixed(3);
+  if(S.T<=0)return noTurns();if(S.m<fee)return alert("လက်ကျန်ငွေ မလောက်သေးပါ။");
+  if(action==="quality"&&o.quality>=5||action==="marketing"&&o.marketing>=5||action==="staff"&&o.staff>=3)return alert("ဒီအပိုင်းက အမြင့်ဆုံးအဆင့် ရောက်နေပါပြီ။");
+  if(action==="launch"&&o.stock<=0)return alert("ရောင်းအားပွဲ ကျင်းပရန် ကုန်လက်ကျန် အရင်ဖြည့်ပါ။");
   use(()=>{
-    mv(-fee,"လုပ်ငန်းစီမံခန့်ခွဲမှု - "+action);
-    if(action==="stock")o.stock=Math.min(5,o.stock+2);
-    if(action==="quality")o.quality++;
-    if(action==="marketing")o.marketing++;
-    if(action==="staff")o.staff++;
-    if(action==="research"){addSkillXP("analysis",1);addSkillXP("trade",.5);o.reputation=(o.reputation||0)+1;}
+    mv(-fee,"လုပ်ငန်းရင်းနှီးမြှုပ်နှံ - "+action,"လုပ်ငန်းရင်းနှီးမြှုပ်နှံ");
+    if(action==="stock"){o.stock=Math.min(5,o.stock+2);lg("📦 ကုန်လက်ကျန် တိုးလာသဖြင့် ဝယ်လိုအားကို ဖြည့်ဆည်းနိုင်ပြီ။");}
+    if(action==="quality"){o.quality++;o.reputation=(o.reputation||0)+1;lg("⭐ ထုတ်ကုန်/ဝန်ဆောင်မှု အရည်အသွေး ပိုကောင်းလာပြီ။");}
+    if(action==="marketing"){o.marketing++;lg("📣 ကြော်ငြာလှုပ်ရှားမှုကြောင့် ဖောက်သည်အသစ်တွေ ပိုသိလာပြီ။");}
+    if(action==="staff"){o.staff++;lg("👥 ဝန်ထမ်းအင်အား တိုးလာသဖြင့် ဝန်ဆောင်မှု ပိုမြန်ဆန်လာပြီ။");}
+    if(action==="research"){addSkillXP("analysis",1);addSkillXP("trade",.5);o.reputation=(o.reputation||0)+1;lg("📊 ဈေးကွက်အခြေအနေကို သေချာလေ့လာပြီး ဗျူဟာ ပိုကောင်းလာပြီ။");}
+    if(action==="expand"){
+      j.cap=+(cap*1.2).toFixed(3);o.reputation=(o.reputation||0)+1;addSkillXP("leadership",1);
+      lg(`🏗️ လုပ်ငန်းအရင်းအနှီး ${K(j.cap)} အထိ တိုးချဲ့လိုက်ပြီ။`);
+    }
     if(action==="launch"){
-      o.stock=Math.max(0,o.stock-1);let score=skillLevel("trade")+o.quality+o.marketing+Math.random()*3;
-      if(score>=5){let gain=Math.round(cap*(.22+o.quality*.025));mv(gain,"အထူးရောင်းအား အမြတ်");o.reputation=(o.reputation||0)+2;addSkillXP("trade",1);lg(`🎉 အထူးရောင်းအား အောင်မြင်ပြီး ${K(gain)} ရရှိတယ်။`,"r");}
-      else{ o.reputation=Math.max(0,(o.reputation||0)-1);lg("အထူးရောင်းအား မျှော်မှန်းသလောက် မအောင်မြင်ဘူး။ နောက်တစ်ကြိမ် ပိုကောင်းအောင် စီစဉ်ပါ။","r");}
+      o.stock=Math.max(0,o.stock-1);
+      let priceBonus=(o.priceTier===0?1.2:o.priceTier===2?-0.8:0.3);
+      let score=skillLevel("trade")+o.quality+o.marketing+priceBonus+Math.random()*3;
+      if(score>=4.6){
+        let gain=+(cap*(.24+o.quality*.03)).toFixed(3);
+        mv(gain,"လုပ်ငန်းအမြတ်","လုပ်ငန်းအမြတ်");
+        j.pf=+((j.pf||0)+gain).toFixed(3);
+        o.reputation=(o.reputation||0)+2;addSkillXP("trade",1);
+        lg(`🎉 အထူးရောင်းအားပွဲ အောင်မြင်ပြီး ${K(gain)} အမြတ်ရရှိလိုက်ပြီ။`,"r");
+      }else{
+        let loss=+(cap*.08).toFixed(3);
+        mv(-loss,"လုပ်ငန်းရင်းနှီးမြှုပ်နှံ","လုပ်ငန်းရင်းနှီးမြှုပ်နှံ");
+        j.pf=+((j.pf||0)-loss).toFixed(3);
+        o.reputation=Math.max(0,(o.reputation||0)-1);
+        lg(`📉 ရောင်းအားပွဲ မျှော်မှန်းသလောက် မအောင်မြင်ဘဲ ${K(loss)} ကုန်ကျသွားသည်။`,"r");
+      }
     }
     if(action!=="launch")addSkillXP("leadership",.5);
     return {w:1,s:1};
-  },({stock:"ကုန်ပစ္စည်း ပြန်ဖြည့်",quality:"အရည်အသွေး မြှင့်တင်",marketing:"ကြော်ငြာမြှင့်တင်",staff:"ဝန်ထမ်းခန့်အပ်",research:"ဈေးကွက်သုတေသန",launch:"အထူးရောင်းအား"})[action]);
+  },({stock:"ကုန်ပစ္စည်း ဖြည့်",quality:"အရည်အသွေး မြှင့်",marketing:"ကြော်ငြာလုပ်",staff:"ဝန်ထမ်းခန့်",research:"ဈေးကွက်လေ့လာ",expand:"လုပ်ငန်းတိုးချဲ့",launch:"အထူးရောင်းအားပွဲ"})[action]);
 }
 
 
@@ -3489,6 +3629,33 @@ E.push(
     ["မိဘကို ဝတ်စုံအသစ် ဝယ်ပေးမယ်",()=>{(S.par||[]).forEach(p=>p.al&&(p.rel=cl(p.rel+10)));return{m:-1200,s:4}}],
     ["ကိုယ့်အတွက် ဖုန်းအသစ် ဝယ်မယ်",{m:-1400,l:3,s:2}],
     ["ငွေစုထားမယ်",{m:0,w:2,s:1,f:2}]
+  ]}
+);
+E.push(
+  {a:[15,50],wt:2,fun:true,t:"လက်ဖက်ရည်ဆိုင်မှာ 'ပုံမှန်အတိုင်း' မှာလိုက်ပေမဲ့ ဆိုင်ရှင်နဲ့ ကိုယ်က ပုံမှန်အတိုင်း တစ်မျိုးစီ ထင်နေကြတယ် ☕။",o:[
+    ["ရယ်ပြီး ကြိုက်တာကို ရှင်းပြလိုက်မယ်",{s:3,f:1}],
+    ["လာချတဲ့အတိုင်းပဲ အရသာခံ သောက်မယ်",{s:2,h:1}],
+    ["အခြားတစ်ခွက် ထပ်မှာလိုက်မယ်",{m:-+(econBench().d*.04).toFixed(3),s:2}]
+  ]},
+  {a:[12,35],wt:2,fun:true,t:"မိုးရွာလို့ ထီးမပါဘဲ ပြေးလာပေမဲ့ ထီးဆောင်းလာတဲ့ သူငယ်ချင်းက ကိုယ့်ထက် ပိုစိုရွှဲနေတယ် ☔။",o:[
+    ["လှောင်ပြောင်ပြီး အတူတူ ရယ်မောမယ်",{s:4,f:2}],
+    ["ကိုယ့်အင်္ကျီကို အရင် လဲလိုက်မယ်",{h:1,s:1}],
+    ["လက်ဖက်ရည်ပူပူ သွားသောက်မယ်",{h:2,s:3,m:-+(econBench().d*.05).toFixed(3)}]
+  ]},
+  {a:[18,55],wt:2,fun:true,t:"ဖုန်း battery က ၁% ရောက်နေချိန်မှာ အရေးကြီးဆုံး မက်ဆေ့ချ် ဝင်လာတယ် 🔋။",o:[
+    ["Power bank ချက်ချင်း ထိုးလိုက်မယ်",{s:2,w:1}],
+    ["ဖုန်းကို ချက်ချင်းပိတ်ပြီး ခဏနားမယ်",{s:3,h:1}],
+    ["အမြန်ဆုံး အရေးကြီးစာကို အရင်ဖြေမယ်",{w:2,s:-1}]
+  ]},
+  {a:[16,60],wt:2,fun:true,t:"စကားပြောနေရင်း ကိုယ်ပြောချင်တဲ့ စကားလုံးက ပါးစပ်ဖျားမှာ ပျောက်သွားလို့ လက်ဟန်ခြေဟန်နဲ့ ရှင်းပြနေရတယ် 😂။",o:[
+    ["ကိုယ့်ကိုယ်ကို ရယ်ပြီး ရှင်းပြမယ်",{s:3,f:1}],
+    ["စာအုပ်ထဲက စကားလုံးအသစ်နဲ့ အစားထိုးမယ်",{w:2,s:1}],
+    ["စကားလမ်းကြောင်း ပြောင်းလိုက်မယ်",{s:1}]
+  ]},
+  {a:[20,65],wt:2,c:()=>!!S.job&&!S.job.b,fun:true,t:"မနက်ပိုင်း အစည်းအဝေးမှာ 'မင်္ဂလာညချမ်းပါ' လို့ နှုတ်ဆက်မိသွားတယ် 🌅။",o:[
+    ["ပြုံးပြီး 'မနက်ခင်းအတွက် ကြိုပြောတာပါ' လို့ ဖြေမယ်",{s:3,f:2}],
+    ["တိတ်တိတ်လေး ပြန်ပြင်ပြီး ဆက်ပြောမယ်",{s:1,w:1}],
+    ["ကော်ဖီတစ်ခွက် ယူပြီး စိတ်ပြေလက်ပျောက် နေမယ်",{s:2,m:-+(econBench().d*.03).toFixed(3)}]
   ]}
 );
 

@@ -2638,3 +2638,165 @@ body.mode-mental #md.pop button {
 .fc-name { display: block; color: #d8e7ff; font-weight: 800; }
 .fc-name small { color: #f2c24f; font-weight: 600; }
 .fc-text { display: block; color: #f7f1e6; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   v9 · fresh bamboo palette (brighter, natural) + organised button layout
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  --bg: #eef5d4;            /* young bamboo-leaf paper */
+  --cd: #fbfdee;
+  --fg: #1f2e12;
+  --sb: #4d6a2a;
+  --bl: #2f6b1f;
+  --gr: #4aa02c;
+  --or: #c8571c;
+  --sp: #9bbf4a;
+  --gd: #d9b43a;            /* dried-culm gold accent */
+  --hb: #3f7a2a;
+  --jd: #2e7a22;
+
+  --bamboo-1: #6fa02f;      /* culm shadow */
+  --bamboo-2: #a6cf4a;      /* fresh culm */
+  --bamboo-3: #d6ec8c;      /* culm highlight */
+  --bamboo-line: #3b5f17;   /* node ring */
+
+  --card-bg: linear-gradient(158deg, #fdfff2 0%, #f1f8d8 60%, #e3f0b8 100%);
+  --card-fg: #1f2e12;
+  --card-sub: #587a30;
+  --card-border: #8dbb3c;
+  --card-inner: #d1e68b;
+
+  --btn-bg: linear-gradient(180deg, #fdfff3, #e4f1b4);
+  --btn-fg: #25460f;
+  --btn-border: #8dbb3c;
+
+  --pri-bg: linear-gradient(145deg, #5cb83a, #2f8a22);
+  --pri-fg: #ffffff;
+  --pri-border: #d9ee8a;
+
+  --bar-bg: #dcebb0;
+  --bar-border: #7fae35;
+  --wood-1: #5a9a2c;
+  --wood-2: #4a8624;
+  --wood-3: #3b711c;
+
+  --hd-bg: linear-gradient(155deg, #86c23c 0%, #5da02a 55%, #437d1e 100%);
+  --dock-bg: linear-gradient(180deg, #4f8c26, #3a7019);
+  --paper: #fdfff2;
+  --leaf: #4aa02c;
+  --lotus: #d6542c;
+  --glow: rgba(166, 207, 74, 0.38);
+  --sh: 0 5px 16px rgba(50, 90, 20, 0.16), inset 0 1px 0 #ffffff;
+  --ct-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='%2352a032' fill-opacity='.11'%3E%3Cpath d='M20 40c18-4 30 4 36 14-16 2-30-2-36-14z'/%3E%3Cpath d='M112 112c18-4 30 4 36 14-16 2-30-2-36-14z'/%3E%3Cpath d='M130 30c-14 0-24 8-26 18 14 0 24-6 26-18z'/%3E%3Cpath d='M40 120c-14 0-24 8-26 18 14 0 24-6 26-18z'/%3E%3C/g%3E%3Cg stroke='%236fa02f' stroke-opacity='.14' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M80 0v62M80 74v86'/%3E%3C/g%3E%3Cg fill='%233b5f17' fill-opacity='.12'%3E%3Crect x='76' y='64' width='8' height='3' rx='1.5'/%3E%3C/g%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14240f; --cd: #1d3217; --fg: #f1fadc; --sb: #c4e08a; --bl: #d6f07a;
+    --gr: #7ad45a; --or: #ff9a62; --sp: #5f8f33; --gd: #f0cf55; --hb: #2a4a1c; --jd: #3f9a30;
+    --bamboo-1: #4f8a28; --bamboo-2: #7fbd3c; --bamboo-3: #b4de6a; --bamboo-line: #0b1807;
+    --card-bg: linear-gradient(158deg, #25401b 0%, #1b3014 60%, #14240f 100%);
+    --card-fg: #f1fadc; --card-sub: #bcdc86; --card-border: #6fa63a; --card-inner: #3d6a26;
+    --btn-bg: linear-gradient(180deg, #2f5122, #1e3815); --btn-fg: #eefbd0; --btn-border: #6fa63a;
+    --pri-bg: linear-gradient(145deg, #55b236, #2b7d1f); --pri-fg: #ffffff; --pri-border: #d9ee8a;
+    --bar-bg: #0f1c0a; --bar-border: #6fa63a;
+    --wood-1: #3d7a24; --wood-2: #326a1d; --wood-3: #265415;
+    --hd-bg: linear-gradient(155deg, #4a8a28 0%, #357018 55%, #265414 100%);
+    --dock-bg: linear-gradient(180deg, #2f6a1c, #1f4a12);
+    --paper: #1d3217; --leaf: #7ad45a; --lotus: #ff9a62; --glow: rgba(160, 214, 80, 0.3);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14240f; --cd: #1d3217; --fg: #f1fadc; --sb: #c4e08a; --bl: #d6f07a;
+  --gr: #7ad45a; --or: #ff9a62; --sp: #5f8f33; --gd: #f0cf55; --hb: #2a4a1c; --jd: #3f9a30;
+  --bamboo-1: #4f8a28; --bamboo-2: #7fbd3c; --bamboo-3: #b4de6a; --bamboo-line: #0b1807;
+  --card-bg: linear-gradient(158deg, #25401b 0%, #1b3014 60%, #14240f 100%);
+  --card-fg: #f1fadc; --card-sub: #bcdc86; --card-border: #6fa63a; --card-inner: #3d6a26;
+  --btn-bg: linear-gradient(180deg, #2f5122, #1e3815); --btn-fg: #eefbd0; --btn-border: #6fa63a;
+  --pri-bg: linear-gradient(145deg, #55b236, #2b7d1f); --pri-fg: #ffffff; --pri-border: #d9ee8a;
+  --bar-bg: #0f1c0a; --bar-border: #6fa63a;
+  --wood-1: #3d7a24; --wood-2: #326a1d; --wood-3: #265415;
+  --hd-bg: linear-gradient(155deg, #4a8a28 0%, #357018 55%, #265414 100%);
+  --dock-bg: linear-gradient(180deg, #2f6a1c, #1f4a12);
+  --paper: #1d3217; --leaf: #7ad45a; --lotus: #ff9a62; --glow: rgba(160, 214, 80, 0.3);
+}
+
+/* Real bamboo poles: green culm with a node ring every 120px */
+#app::before, #app::after {
+  background-color: var(--bamboo-2);
+  background-image:
+    linear-gradient(90deg, var(--bamboo-line) 0%, var(--bamboo-1) 18%, var(--bamboo-3) 46%, var(--bamboo-2) 72%, var(--bamboo-1) 90%, var(--bamboo-line) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='120'%3E%3Crect y='54' width='14' height='5' fill='%233b5f17' fill-opacity='.85'/%3E%3Crect y='59' width='14' height='2.5' fill='%23e9f7b0' fill-opacity='.65'/%3E%3C/svg%3E");
+}
+#hd { border-bottom-color: var(--bamboo-3); }
+#hd::after { background: repeating-linear-gradient(90deg, var(--bamboo-3) 0 14px, var(--bamboo-2) 14px 28px); opacity: .55; }
+#hd small { color: #eaf7bf; }
+.kn { background-color: var(--wood-2); border-color: var(--bamboo-line); }
+#ib { background-image: linear-gradient(180deg, #5da02a, #3f7a1d); border-bottom-color: var(--bamboo-3); }
+#ib button { background: linear-gradient(180deg, #7cc443, #3f8a22); border-color: #e4f5a0; }
+#hd .m { background: linear-gradient(180deg, #ffffff, #e6f3b8); color: #25460f; border-color: var(--bamboo-3); }
+:root[data-theme="dark"] #hd .m { background: linear-gradient(180deg, #3d7a24, #265415); color: #fff; border-color: #b4de6a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #hd .m { background: linear-gradient(180deg, #3d7a24, #265415); color: #fff; border-color: #b4de6a; } }
+.av { background: linear-gradient(145deg, #e9f7b0, #78b034); }
+.av svg { background: #f6fbe0; }
+#st .b::after { color: #eaf7bf; }
+#tb b { color: #f3fadb; }
+#tb .on, #tb .main-tab.on { color: #fff6b0; }
+#tb .main-tab { background: rgba(10, 40, 5, .32); border-color: rgba(214, 236, 140, .3); }
+#tb .main-tab.on { background: linear-gradient(180deg, rgba(214, 236, 140, .34), rgba(214, 236, 140, .08)); border-color: #d6ec8c; }
+.toast, .ts { background: linear-gradient(135deg, #2f6a1c, #1f4a12); border-color: var(--bamboo-3); }
+.funeral-viral { color: inherit; }
+.act-group > b { color: var(--bl); }
+.act-group { border-left-color: rgba(106, 160, 47, .5); }
+.act-cats button { background: var(--btn-bg); border-color: var(--btn-border); }
+.subtabs.activity-bar { background: var(--card-bg); border-color: var(--card-border); box-shadow: inset 0 0 0 1px var(--card-inner), 0 2px 7px rgba(40, 80, 15, .14); }
+.subtabs.activity-bar button { color: var(--btn-fg); background: var(--btn-bg); border-color: var(--btn-border); box-shadow: none; }
+.subtabs.activity-bar button.on { color: var(--pri-fg); background: var(--pri-bg); border-color: var(--pri-border); box-shadow: 0 2px 6px rgba(30, 80, 15, .3); }
+.subtabs.activity-bar button:hover { filter: brightness(1.05); background: var(--btn-bg); }
+.subtabs.activity-bar button.on:hover { background: var(--pri-bg); }
+
+/* ── Organised buttons ─────────────────────────────────────────────────── */
+/* 1. Bottom dock: info line on top, then three equal buttons in one row */
+#dk { display: grid; grid-template-columns: 1fr 1fr 1.25fr; grid-template-areas: "info info info" "home quick age"; gap: 6px 8px; align-items: stretch; padding: 7px 10px calc(7px); min-height: 0; }
+.dk-info { grid-area: info; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.dk-info b { flex: none; font-size: 12.5px; }
+.dk-info small { flex: 1; min-width: 0; text-align: right; }
+#dk .dk-act, #dk .ag {
+  width: auto; height: 46px; margin: 0; padding: 4px 6px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 14px; font-size: 18px; line-height: 1; white-space: nowrap;
+  animation: none; position: static;
+}
+#dk .dk-act.home { grid-area: home; width: auto; background: linear-gradient(150deg, #7a9a3a, #4a6a1f); border-color: #d6ec8c; color: #fff; }
+#dk .dk-act:not(.home) { grid-area: quick; background: linear-gradient(150deg, #e8b53a, #b07a14); border-color: #fbe9a0; color: #3a2606; }
+#dk .dk-act small, #dk .ag small { display: inline; margin: 0; font-size: 11px; font-weight: 800; color: inherit; text-shadow: none; }
+#dk .dk-act:not(.home) small { color: #3a2606; }
+#dk .ag { grid-area: age; background: linear-gradient(150deg, #6fd24a, #2f8d22); border: 2px solid #eaf9b4; color: #fff; font-size: 22px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 rgba(15, 55, 8, .55); }
+#dk .ag small { color: #fff; font-size: 12px; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+#dk .ag:not(:disabled) { animation: pulse 2.2s ease-in-out infinite; }
+#dk .ag:disabled { opacity: .45; }
+@media (max-width: 480px) {
+  #dk { gap: 4px 6px; padding: 5px 8px; }
+  #dk .dk-act, #dk .ag { height: 42px; border-radius: 12px; font-size: 16px; }
+  #dk .ag { font-size: 20px; }
+  #dk .dk-act small, #dk .ag small { font-size: 10px; }
+}
+
+/* 2. Choice lists: consistent size/spacing, aligned text, clear primary vs secondary */
+#ct button, #md button { text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#ct button.pri, #md button.pri { justify-content: center; text-align: center; }
+#ct .subtabs button, .act-cats button, .mode-actions button, .report-actions button { justify-content: center; text-align: center; }
+#ct .act-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#ct .act-cats button { min-height: 50px; font-size: 13px; padding: 8px 10px; }
+#ct .act-cats button:only-child { grid-column: 1 / -1; }
+.decision-actions { gap: 8px; }
+.decision-actions button { justify-content: flex-start; }
+/* Pairs of small actions (loans, report, etc.) share a row evenly */
+.loan-box button { width: calc(50% - 4px); max-width: none; display: inline-flex; justify-content: center; text-align: center; }
+.lg-row > button, #ct .town-card button, #ct .city-card button { justify-content: center; text-align: center; }
+/* Back buttons become a quiet, compact left-aligned chip */
+#ct > button:first-child:not(.pri) { width: auto; min-height: 38px; padding: 6px 14px; font-size: 12.5px; }
+/* Dangerous actions keep their own warm colour */
+#ct button.danger { color: #8a2a12; background: linear-gradient(180deg, #fff3ea, #f6cdb4); border-color: #d9784a; }
+:root[data-theme="dark"] #ct button.danger { color: #ffd9c4; background: rgba(220, 100, 60, .16); border-color: rgba(240, 130, 90, .5); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #ct button.danger { color: #ffd9c4; background: rgba(220, 100, 60, .16); border-color: rgba(240, 130, 90, .5); } }
+#ct button.secondary { background: linear-gradient(180deg, #6aa84a, #3f7a2a); border-color: #bfe27a; color: #fff; }

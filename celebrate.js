@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var MM = [10, 18, 21, 30, 40, 50, 60, 70, 80, 90, 100];
-  var COL = ["#8fae7b", "#b7d1a3", "#c9b67a", "#d99a78", "#a5ae9d", "#e4e9dd"];
+  var COL = ["#7fa66a", "#5f8a4a", "#c9a24a", "#c9825a", "#8c9a82", "#b7d1a3"];
   var lastAge = null, lastGen = null, busy = false;
 
   function num(s) {

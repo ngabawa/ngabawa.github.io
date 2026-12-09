@@ -305,7 +305,6 @@ function start(){
   let slots=[1,2,3].map(s=>{try{let r=localStorage.getItem(SAVE_KEY(s))||(s===1?localStorage.getItem("mml5"):null);return r?{s,d:JSON.parse(r)}:null}catch(e){return null}}).filter(Boolean);
   let ct=$("ct");
   ct.innerHTML=`<div class="c hero n">${logo(96)}<h2>ငါ့ဘဝ - မြန်မာ</h2><small>၁၉၂၀ မှ ၂၀၂၆ အထိ မြန်မာ့သမိုင်းနဲ့အတူ ဘဝတစ်ခုချင်းစီကို နှစ်စဉ်ရွေးချယ်ပြီး မျိုးဆက်ပေါင်းများစွာ လက်ဆင့်ကမ်းသွားပါ။</small></div>`
-    +`<section class="c quick-guide n" aria-label="ကစားနည်း အကျဉ်း"><b class="guide-title">စတင်ကစားနည်း · အဆင့် ၃ ဆင့်</b><div class="guide-steps"><div class="guide-step"><span>၁</span><b>ဘဝသစ် စတင်ပါ</b><small>အမည်ထည့်ပြီး ဇာတ်ကောင်ကို ဖန်တီးပါ။</small></div><div class="guide-step"><span>၂</span><b>ရွေးချယ်မှု ပြုလုပ်ပါ</b><small>နေ့စဉ်လုပ်ဆောင်ချက်များနဲ့ ကျန်းမာရေး၊ စိတ်ခွန်အား၊ ဉာဏ်ပညာနဲ့ အခြားအခြေအနေတွေကို စီမံပါ။</small></div><div class="guide-step"><span>၃</span><b>နောက်နှစ်သို့ တက်ပါ</b><small>လှုပ်ရှားမှုအမှတ်တွေ သုံးပြီးရင် အောက်က +၁ ကိုနှိပ်ပြီး ဘဝခရီးကို ဆက်ပါ။</small></div></div></section>`
     +slots.map(x=>`<button class="pri n" onclick="ld(${x.s})">▶ Slot ${BN(x.s)} ဆက်ကစားမယ် (${dispName(x.d.S.nm,x.d.S)} · အသက် ${BN(x.d.S.a)} · မျိုးဆက် ${BN(x.d.S.gen)})</button>`).join("")
     +`<div class="c n"><small>ဇာတ်ကောင်အမည် (မမွေးဖွားမီ ပြင်နိုင်တယ်)</small><input id="nmIn" maxlength="20" placeholder="အမည်ထည့်ပါ (မထည့်ရင် ကိုယ့်ဟာကိုယ် ရွေးပေးမယ်)"></div>`
     +`<button class="pri n" onclick="init();mus(1)">🪷 ၁၉၂၀ ကနေ ဘဝစမယ်</button>`

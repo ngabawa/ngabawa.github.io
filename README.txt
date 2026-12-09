@@ -1,37 +1,29 @@
-NGA BAWA — LAUNCH UI BUILD
+MYANMAR LIFE SIMULATOR — STAGE 4
 
-This package keeps the existing simulation and save-data logic, and adds a refreshed responsive game interface.
+INSTALLATION
+1. Extract index.html, style.css and game.js into the same folder.
+2. Open index.html in a modern browser (Chrome, Edge, Firefox or Safari).
+3. Keep the three files together. Do not mix them with files from older builds.
+4. Back up your existing browser save before switching builds.
 
-DESIGN / GAMEPLAY CHANGES
-- Warm parchment, jade and terracotta palette with accessible text contrast.
-- Clear visual hierarchy between the life header, status meters, story feed, action choices and bottom navigation.
-- Rebuilt responsive layout for narrow phones, tablets and desktop.
-- Burmese labels wrap instead of being clipped or ellipsized.
-- Action categories and decision choices use responsive grids; small screens switch to a single column where needed.
-- Cards, forms and modal sheets stay within the viewport and scroll internally.
-- Added a three-step first-run guide on the start screen.
-- Preserved the original game simulation logic and localStorage save keys.
+NEW GAMEPLAY
+- City mini-games are grouped under Activities; no separate city map tab is used.
+- The festival rhythm game opens at age 6, the market game at 10, and the tea-shop game at 12.
+- Animated scenes, larger touch targets, sound cues, feedback, pause/resume, skill XP and collection badges make outings more tactile.
+- The cash book shows the actual annual net income or expense once.
+- New age- and situation-aware stories cover school, early work, parenting, elder care and retirement.
+- Illnesses can include influenza, food poisoning, pneumonia, kidney disease, chronic lung disease, cardiovascular disease and cancer.
+- Obituaries now explain the cause of death, including ordinary health outcomes, rare comic accidents and harsher consequences for repeated harmful behavior.
+- Six persistent skill tracks: Craft, Trade, Analysis, Care, Fitness and Leadership.
+- Practical decision challenges award skill XP and contextual rewards.
+- Business operations include stock, quality, marketing, staffing, research and promotions.
+- Annual business results respond to operations and Trade skill.
 
-FILES
-- index.html: app shell and stylesheet loading.
-- style.css: original game styles.
-- game-ui.css: launch UI system and responsive overrides.
-- game.js: game simulation and interface rendering (includes only the new first-run guide).
-- paper.js: bottom navigation and sound/interaction enhancements.
-- celebrate.js: celebration effects.
-- sw.js / manifest.webmanifest / logo.svg: installable web app support.
+TOUCHSCREEN
+Double-tap zoom is disabled, and touch controls use larger tap targets. The game respects reduced-motion settings.
 
-DEPLOYMENT
-1. Upload the contents of this folder to the same directory on your HTTPS host.
-2. Ensure index.html, game.js, style.css, game-ui.css, paper.js, celebrate.js, sw.js, manifest.webmanifest and logo.svg are all deployed together.
-3. Hard-refresh the browser after deployment. The service worker cache is versioned nga-bawa-v9.
-4. Test one new game and one existing save before public launch.
+SAVE COMPATIBILITY
+The update advances the save schema while retaining existing save slots. Mini-game collection and story history are initialized as needed.
 
-IMPORTANT TESTS BEFORE ANNOUNCING
-- Create a new character and advance at least two in-game years.
-- Open each bottom-navigation tab.
-- Open and close at least one modal / mini-game.
-- Check long Burmese action labels on a narrow phone.
-- Load an existing save and confirm its progression is intact.
-
-The JavaScript files pass syntax checks in this build. A complete live-device gameplay test still needs to be performed on the actual hosting domain and target phones.
+UPGRADE NOTES
+Older saves keep their current character, skills and progress. City mini-game scores, badges and death records are added as you play.

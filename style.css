@@ -45,6 +45,19 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+@font-face {
+  font-family: 'FMMoeTeinPyin';
+  src: url('FMMoeTeinPyin.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+body, button, input, select, textarea, h1, h2, h3, p, div, span {
+  font-family: 'FMMoeTeinPyin', 'Noto Sans Myanmar', sans-serif;
+  line-height: 1.65;
+}
+
 /* Dark Mode: ညဘက် ရွှေမီးအိမ်အောက်က ယွန်း/သစ်သားညိုမှောင် (High Contrast) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {

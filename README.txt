@@ -1,19 +1,37 @@
-Nga Bawa — repaired build
+NGA BAWA — LAUNCH UI BUILD
 
-Files:
-- index.html: app shell, safe runtime error panel, loads all three JS modules.
-- game.js: original game logic preserved.
-- paper.js: original paper UI/navigation/audio add-on preserved.
-- celebrate.js: now included so milestone celebrations work.
-- style.css: original styles plus responsive/accessibility polish.
-- manifest.webmanifest, sw.js, logo.svg: PWA install/offline support.
+This package keeps the existing simulation and save-data logic, and adds a refreshed responsive game interface.
 
-Run:
-1. Upload/extract the whole folder to the same directory on your static host.
-2. Serve over HTTPS (or localhost). Service workers and PWA installation require a secure context.
-3. Open index.html through the hosted URL, not by opening the HTML file directly.
-4. Existing saves are kept in browser localStorage; do not clear site data if you want to retain them.
+DESIGN / GAMEPLAY CHANGES
+- Warm parchment, jade and terracotta palette with accessible text contrast.
+- Clear visual hierarchy between the life header, status meters, story feed, action choices and bottom navigation.
+- Rebuilt responsive layout for narrow phones, tablets and desktop.
+- Burmese labels wrap instead of being clipped or ellipsized.
+- Action categories and decision choices use responsive grids; small screens switch to a single column where needed.
+- Cards, forms and modal sheets stay within the viewport and scroll internally.
+- Added a three-step first-run guide on the start screen.
+- Preserved the original game simulation logic and localStorage save keys.
 
-The original game.js gameplay logic has been kept intact. This build repairs the page wiring and adds a more reliable app shell/UI layer.
+FILES
+- index.html: app shell and stylesheet loading.
+- style.css: original game styles.
+- game-ui.css: launch UI system and responsive overrides.
+- game.js: game simulation and interface rendering (includes only the new first-run guide).
+- paper.js: bottom navigation and sound/interaction enhancements.
+- celebrate.js: celebration effects.
+- sw.js / manifest.webmanifest / logo.svg: installable web app support.
 
-UI repair update (v8): ui-fix.css now applies responsive layout rules after the legacy theme. It fixes narrow-screen stat wrapping, Burmese button text clipping, choice-grid reflow, modal sizing, and bottom navigation spacing. The service worker cache was bumped to v8 so older cached styles are replaced.
+DEPLOYMENT
+1. Upload the contents of this folder to the same directory on your HTTPS host.
+2. Ensure index.html, game.js, style.css, game-ui.css, paper.js, celebrate.js, sw.js, manifest.webmanifest and logo.svg are all deployed together.
+3. Hard-refresh the browser after deployment. The service worker cache is versioned nga-bawa-v9.
+4. Test one new game and one existing save before public launch.
+
+IMPORTANT TESTS BEFORE ANNOUNCING
+- Create a new character and advance at least two in-game years.
+- Open each bottom-navigation tab.
+- Open and close at least one modal / mini-game.
+- Check long Burmese action labels on a narrow phone.
+- Load an existing save and confirm its progression is intact.
+
+The JavaScript files pass syntax checks in this build. A complete live-device gameplay test still needs to be performed on the actual hosting domain and target phones.

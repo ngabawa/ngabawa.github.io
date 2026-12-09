@@ -1,0 +1,230 @@
+/* Nga Bawa UI repair pass — layout-first overrides */
+:root {
+  --ui-gap: clamp(8px, 2.2vw, 14px);
+  --ui-radius: 14px;
+}
+
+/* A predictable app frame: header and navigation stay fixed, only the page scrolls. */
+html, body { width: 100%; min-width: 0; height: 100%; height: 100dvh; overflow: hidden; }
+body { margin: 0; }
+#app {
+  width: min(100%, 760px);
+  max-width: 760px;
+  height: 100dvh;
+  min-height: 0;
+  margin-inline: auto;
+  padding-left: clamp(8px, 2vw, 14px);
+  padding-right: clamp(8px, 2vw, 14px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+#app > .kn { flex: 0 0 5px; height: 5px; }
+#ct ~ .kn { display: none !important; }
+#hd, #st, #ib { flex: 0 0 auto; min-width: 0; }
+#hd { gap: 9px; padding: 9px 10px; }
+#hd .nm { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+#hd .nm b, #hd .nm small { overflow-wrap: anywhere; }
+#hd .m { flex: 0 1 auto; min-width: 0; max-width: 42%; overflow-wrap: anywhere; text-align: right; }
+#st {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  padding: 8px 10px;
+}
+#st .b { min-width: 0; gap: 5px; }
+#st .b span { flex: 0 0 clamp(42px, 13vw, 64px); width: auto; min-width: 0; font-size: clamp(10px, 2.8vw, 12px); white-space: nowrap; }
+#st .b i { min-width: 0; }
+#st .b em { flex: 0 0 30px; width: 30px; font-size: 10px; }
+#ct {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  padding: 12px clamp(10px, 2.8vw, 18px) 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  box-sizing: border-box;
+}
+#ct > *, #ct .c, #md .sh > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+#ct p, #ct small, #ct strong, #ct b, #ct label, #md p, #md small, #md b, #md label {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* Buttons must grow vertically for Burmese copy; never clip or ellipsize actions. */
+#ct button, #md button {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 46px;
+  height: auto;
+  padding: 10px 12px;
+  margin: 5px 0;
+  line-height: 1.5;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-overflow: clip;
+  flex: 1 1 auto;
+  justify-content: center;
+  align-items: center;
+}
+#ct button.pri, #md button.pri { min-height: 48px; }
+#ct button.pressed, #md button.pressed { padding-right: 38px; }
+#ct button:disabled, #md button:disabled { cursor: not-allowed; }
+
+/* Choice and category groups use responsive grids instead of squeezed flex rows. */
+#ct .decision-actions, #md .decision-actions,
+#ct .act-cats, #md .act-cats,
+#ct .mode-actions, #md .mode-actions,
+#ct .report-actions, #md .report-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+#ct .decision-actions button, #md .decision-actions button,
+#ct .act-cats button, #md .act-cats button,
+#ct .mode-actions button, #md .mode-actions button,
+#ct .report-actions button, #md .report-actions button { width: 100%; min-width: 0; margin: 0; }
+#ct .subtab-wrap { width: 100%; min-width: 0; }
+#ct .subtabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 118px), 1fr));
+  gap: 6px;
+  padding: 6px;
+  min-width: 0;
+}
+#ct .subtabs button {
+  width: 100%; min-width: 0; max-width: none; min-height: 40px;
+  margin: 0; padding: 7px 6px; white-space: normal;
+  overflow: visible; overflow-wrap: anywhere; text-overflow: clip;
+  line-height: 1.35; font-size: 12px;
+}
+#ct .town-card, #ct .city-card, #md .town-card, #md .city-card {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 9px;
+  min-width: 0; text-align: left;
+}
+#ct .town-info, #ct .city-info, #md .town-info, #md .city-info { flex: 1 1 150px; min-width: 0; }
+#ct .town-card button, #ct .city-card button, #md .town-card button, #md .city-card button {
+  flex: 1 1 110px; width: auto; max-width: 100%; min-width: 0;
+  margin: 0; padding: 9px 10px; font-size: 12px;
+}
+#ct .biz-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#ct .badge-grid { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+#ct .lg-row { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+#ct .lg-row > * { min-width: 0; max-width: 100%; }
+
+/* Bottom navigation: readable tap targets, no label collisions. */
+#tb, #dk { display: none !important; }
+#pdock {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 8px max(7px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, transparent, var(--bg) 26%);
+}
+#pdock[hidden] { display: none !important; }
+#pdock .pd-strip {
+  display: grid;
+  grid-template-columns: 38px 38px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 2px 25px;
+  min-height: 0;
+}
+#pdock .pd-info { grid-column: 3; grid-row: 1; min-width: 0; white-space: normal; overflow: hidden; }
+#pdock .pd-info b, #pdock .pd-info small {
+  display: block; margin: 0; min-width: 0; line-height: 1.35;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#pdock .pd-info b { font-size: 11px; }
+#pdock .pd-info small { font-size: 10px; }
+#pdock #pd-home { grid-column: 1; grid-row: 1; }
+#pdock #pd-quick { grid-column: 2; grid-row: 1; }
+#pdock #pd-set { grid-column: 4; grid-row: 1; margin: 0; }
+#pdock .pd-chip { width: 36px; height: 36px; margin: 0; padding: 0; }
+#pdock .pd-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  width: 100%; min-width: 0; height: 66px;
+  margin-top: -18px; border-radius: 18px;
+}
+#pdock .pd-tab { min-width: 0; width: 100%; margin: 0; padding: 0 2px 5px; }
+#pdock .pd-tab .ic { width: 32px; height: 32px; font-size: 18px; }
+#pdock .pd-tab .lb {
+  display: flex; width: 100%; min-width: 0; min-height: 25px;
+  justify-content: center; align-items: flex-start;
+  padding-inline: 1px; font-size: clamp(8px, 2.3vw, 10px);
+  line-height: 1.25; white-space: normal; overflow-wrap: anywhere;
+}
+#pdock .pd-hero-slot { display: flex; align-items: flex-end; justify-content: center; min-width: 0; }
+#pdock .pd-hero { top: -25px; width: 58px; height: 58px; margin: 0; }
+#pdock .pd-herolb { bottom: 3px; font-size: 9px; }
+
+/* Modal sheets must fit short screens and scroll internally. */
+#md { z-index: 100; padding-top: env(safe-area-inset-top); align-items: flex-end; }
+#md .sh {
+  width: min(100%, 760px);
+  max-width: 760px;
+  max-height: min(88dvh, 820px);
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 16px clamp(12px, 3vw, 22px) max(18px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+#md .game-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+#md .game-sheet-head .game-close { flex: 0 0 44px; width: 44px; min-height: 44px; padding: 0; }
+#md .sh > img, #md .sh svg, #ct img, #ct svg { max-width: 100%; }
+
+/* Forms, tables and dense information cards. */
+#ct input, #ct select, #ct textarea, #md input, #md select, #md textarea {
+  width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+}
+#ct table, #md table { display: block; width: 100%; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+#ct pre, #md pre, #ct code, #md code { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+#ct .c { overflow-wrap: anywhere; }
+
+@media (max-width: 560px) {
+  #app { width: 100%; max-width: none; padding-inline: 6px; }
+  #hd { padding: 8px 8px; gap: 7px; }
+  #hd .m { max-width: 38%; font-size: 12px; }
+  #st { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 7px 7px; gap: 5px 7px; }
+  #st .b span { flex-basis: 42px; font-size: 10px; }
+  #st .b em { flex-basis: 27px; width: 27px; font-size: 9px; }
+  #ct { padding: 10px 9px 20px; }
+  #ct .decision-actions, #md .decision-actions,
+  #ct .act-cats, #md .act-cats,
+  #ct .mode-actions, #md .mode-actions,
+  #ct .report-actions, #md .report-actions { grid-template-columns: minmax(0, 1fr); }
+  #ct .biz-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #pdock { padding-inline: 5px; }
+  #pdock .pd-strip { grid-template-columns: 34px 34px minmax(0,1fr) 34px; gap: 5px; }
+  #pdock .pd-chip { width: 32px; height: 32px; }
+  #pdock .pd-bar { height: 62px; }
+}
+@media (max-width: 360px) {
+  #st { grid-template-columns: minmax(0, 1fr); }
+  #st .b span { flex-basis: 54px; }
+  #pdock .pd-tab .lb { font-size: 8px; }
+  #ct .subtabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 700px) {
+  #app { margin-block: 0; height: 100dvh; }
+  #ct { padding-inline: 22px; }
+  #md { align-items: center; }
+  #md .sh { border-radius: 20px; max-height: 88dvh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ct, #pdock *, #md * { scroll-behavior: auto !important; animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}

@@ -1,5 +1,5 @@
-const CACHE = "nga-bawa-v7";
-const CORE = ["./", "./index.html", "./style.css", "./game.js", "./paper.js", "./celebrate.js", "./manifest.webmanifest", "./logo.svg"];
+const CACHE = "nga-bawa-v8";
+const CORE = ["./", "./index.html", "./style.css", "./ui-fix.css", "./game.js", "./paper.js", "./celebrate.js", "./manifest.webmanifest", "./logo.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });

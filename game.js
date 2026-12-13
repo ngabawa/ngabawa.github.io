@@ -3810,15 +3810,15 @@ start();
   function typeRows(rows) {
     var parts = [];
     rows.forEach(function (el) {
-      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n;
+      el.classList.add("hold"); var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: function (t) { return t.parentNode.closest && t.parentNode.closest(".chips") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } }), n;
       while ((n = w.nextNode())) { if (n.nodeValue.trim()) { var g = graphemes(n.nodeValue); parts.push({ n: n, g: g, full: n.nodeValue }); n.nodeValue = ""; } }
     });
-    if (!parts.length) return;
+    if (!parts.length) { rows.forEach(function (r) { r.classList.remove("hold"); }); return; }
     var total = parts.reduce(function (a, p) { return a + p.g.length; }, 0), per = total > 260 ? 3 : total > 120 ? 2 : 1;
     var pi = 0, gi = 0, timer = null, ct = $("#ct");
     var last = rows[rows.length - 1]; last.classList.add("tw-cursor");
     function done() {
-      clearInterval(timer); parts.forEach(function (p) { p.n.nodeValue = p.full; }); last.classList.remove("tw-cursor");
+      clearInterval(timer); rows.forEach(function (r) { r.classList.remove("hold"); }); parts.forEach(function (p) { p.n.nodeValue = p.full; }); last.classList.remove("tw-cursor");
       tw.running = false; tw.finish = null; if (ct) ct.removeEventListener("click", skip, true);
     }
     function skip() { done(); }
@@ -3833,9 +3833,45 @@ start();
       if (!parts[pi]) done(); else if (ct && ct.scrollHeight - ct.scrollTop - ct.clientHeight < 140) ct.scrollTop = ct.scrollHeight;
     }, 24);
   }
+
+  /* ================= Step 7 · story cards: icon badge + colour kind + stat chips ================= */
+  var KIND = { "\uD83D\uDCF0": "news", "\uD83E\uDDD1": "me", "\uD83D\uDC6A": "fam", "\u279C": "act", "\u26A0": "warn", "\uD83C\uDFE6": "bank", "\uD83D\uDEAC": "bad", "\uD83D\uDE14": "mood", "\uD83C\uDFDB": "era" };
+  var STAT_IC = { "\u1000\u103B\u1014\u103A\u1038\u1019\u102C\u101B\u1031\u1038": "\u2764\uFE0F", "\u1009\u102C\u100F\u103A\u1015\u100A\u102C": "\uD83D\uDCA1", "\u101B\u102F\u1015\u103A\u101B\u100A\u103A": "\u2728", "\u1005\u102D\u1010\u103A\u1001\u103D\u1014\u103A\u1021\u102C\u1038": "\uD83D\uDE0A", "\u1004\u103D\u1031": "\uD83D\uDCB0" };
+  var LEAD = /^(\u279C|(?:\p{Extended_Pictographic})(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s*/u;
+  function chipsFrom(txt) {
+    var parts = txt.split(/[\u104A,]\s*(?=[^\d\u1040-\u1049])/), out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var m = parts[i].trim().match(/^(.+?)\s*([+\-\u2212][\d\u1040-\u1049][^]*)$/);
+      if (!m) return null;
+      var up = m[2].charAt(0) === "+", ic = STAT_IC[m[1].trim()] || "";
+      out.push("<span class='chip " + (up ? "up" : "dn") + "'>" + (ic ? ic + " " : "") + m[1].trim() + " <b>" + m[2].trim() + "</b></span>");
+    }
+    return out.length ? "<span class='chips'>" + out.join("") + "</span>" : null;
+  }
+  function decorate(ct) {
+    [].forEach.call(ct.children, function (row) {
+      if (row.tagName !== "DIV" || row.dataset.d) return; row.dataset.d = "1";
+      var cl = row.classList, html = row.innerHTML;
+      if (cl.contains("c") || cl.contains("subtab-wrap") || cl.contains("act-group") || row.id) return;
+      if (cl.contains("y")) {
+        var m = row.textContent.match(/^\s*(\u1021\u101E\u1000\u103A\s*[^\s(]+)\s*\(([^)]*)\)\s*[\u00B7\u2022]?\s*(.*)$/);
+        if (m) row.innerHTML = "<span class='ag'>" + m[1] + "</span><span class='yr'>" + m[2] + (m[3] ? " \u00B7 " + m[3] : "") + "</span>";
+        return;
+      }
+      var lead = html.match(LEAD); if (!lead) return;
+      var key = lead[1].charAt(0) === "\u279C" ? "\u279C" : lead[1].replace(/\uFE0F/g, "").slice(0, 2);
+      var kind = KIND[key] || KIND[key.charAt(0)] || (cl.contains("r") ? "warn" : "");
+      if (cl.contains("r") && kind === "me") kind = "warn";
+      if (!kind) return;
+      var body = html.slice(lead[0].length), chips = "", cm = body.match(/\s*\(([^()<>]*)\)\s*$/);
+      if (cm) { var c = chipsFrom(cm[1]); if (c) { chips = c; body = body.slice(0, cm.index); } }
+      row.dataset.k = kind; cl.add("ev");
+      row.innerHTML = "<span class='ek'>" + lead[1] + "</span><div class='eb'>" + body + chips + "</div>";
+    });
+  }
   function onCt() {
     if (tw.finish) tw.finish();
-    var ct = $("#ct"); if (!ct || reduce) return;
+    var ct = $("#ct"); if (ct) decorate(ct); if (!ct || reduce) return;
     var on = $("#tb .main-tab.on"), tab0 = on && on === $("#tb").children[0];
     if (!tab0) return;
     var rows = [].slice.call(ct.querySelectorAll(":scope > .n")).slice(-5);

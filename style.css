@@ -136,13 +136,40 @@ small { font-size: var(--fs-sm); }
 /* the age headline that starts each year (BitLife "Age: 5 years") */
 #ct > .y, #ct > .y.n {
   margin: 22px -4px 8px; padding: 8px 14px; border-radius: 12px;
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px;
   background: var(--sage); color: #fff; font-size: var(--fs-lg); font-weight: 700; line-height: 1.5; box-shadow: var(--lift-s);
 }
+#ct > .y .ag { font-size: 24px; }
+#ct > .y .yr { font-size: 15px; font-weight: 600; opacity: .92; }
 #ct > .y:first-child { margin-top: 0; }
 #ct > .n { animation: rise .28s ease both; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .tw-cursor::after { content: "▍"; color: var(--terra); animation: blink 1s steps(2) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
+
+/* story cards: every event line is a small card with an icon badge and stat chips */
+#ct > .ev {
+  --kc: var(--line); --kb: var(--paper-2);
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; margin: 10px 0;
+  background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--kc); border-radius: 14px; box-shadow: var(--lift-s);
+  font-size: var(--fs); line-height: 1.8;
+}
+#ct > .ev .ek { flex: 0 0 42px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: var(--kb); font-size: 22px; line-height: 1; }
+#ct > .ev .eb { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+#ct > .ev[data-k=news] { --kc: #5E7F9B; --kb: #E9F0F6; }
+#ct > .ev[data-k=me]   { --kc: var(--sage); --kb: #E5F1EC; }
+#ct > .ev[data-k=fam]  { --kc: var(--gold); --kb: #F8EFD9; }
+#ct > .ev[data-k=act]  { --kc: var(--terra); --kb: #FBE7E0; background: #FFF9F6; font-weight: 600; }
+#ct > .ev[data-k=bank] { --kc: #6F5FA8; --kb: #ECE8F6; }
+#ct > .ev[data-k=era]  { --kc: var(--gold); --kb: #F8EFD9; background: #FFFBF1; }
+#ct > .ev[data-k=warn], #ct > .ev[data-k=bad] { --kc: var(--red); --kb: #FBE6E2; background: #FFF8F6; }
+#ct > .ev[data-k=mood] { --kc: #8A6FA8; --kb: #F0E9F6; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.hold .chips { visibility: hidden; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font-size: 15px; font-weight: 600; line-height: 1.6; border: 1px solid; }
+.chip.up { background: #EAF6EF; color: #1D6B42; border-color: #BFE0CC; }
+.chip.dn { background: #FCEDEA; color: #A5311F; border-color: #EDC1B9; }
+#ct > div:not([class]) { color: var(--ink-soft); font-style: italic; }
 
 /* 6 ── CARDS ──────────────────────────────────────────────────────────────── */
 #ct .c, #md .c, .c {
@@ -642,3 +669,13 @@ body.mode-mental #md.pop button { color: #e7dcf3; background: rgba(190, 150, 245
   #st .b i { height: 9px; }
   #pdock .pd-tab { min-height: 56px; }
 }
+
+/* numbered choice buttons (decision popups and event choices) */
+.decision-actions, #ct { counter-reset: ch; }
+.decision-actions button::before, #ct > .c.n ~ button::before {
+  counter-increment: ch; content: counter(ch, myanmar);
+  flex: 0 0 34px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--sage); color: #fff; font-size: 16px; font-weight: 700; line-height: 1;
+}
+.share-bar { background: var(--card) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; box-shadow: var(--lift-s) !important; animation: none !important; }
+.share-bar small { color: var(--ink-soft) !important; }

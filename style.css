@@ -136,9 +136,9 @@ small { font-size: var(--fs-sm); }
 /* the age headline that starts each year (BitLife "Age: 5 years") */
 #ct > .y, #ct > .y.n {
   margin: 22px -4px 8px; padding: 8px 14px; border-radius: 12px;
-  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px;
   background: var(--sage); color: #fff; font-size: var(--fs-lg); font-weight: 700; line-height: 1.5; box-shadow: var(--lift-s);
 }
+#ct > .y.yh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
 #ct > .y .ag { font-size: 24px; }
 #ct > .y .yr { font-size: 15px; font-weight: 600; opacity: .92; }
 #ct > .y:first-child { margin-top: 0; }
@@ -672,10 +672,48 @@ body.mode-mental #md.pop button { color: #e7dcf3; background: rgba(190, 150, 245
 
 /* numbered choice buttons (decision popups and event choices) */
 .decision-actions, #ct { counter-reset: ch; }
-.decision-actions button::before, #ct > .c.n ~ button::before {
+.decision-actions button::before, #ct[data-tab="0"] > .c.n ~ button::before {
   counter-increment: ch; content: counter(ch, myanmar);
   flex: 0 0 34px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
   background: var(--sage); color: #fff; font-size: 16px; font-weight: 700; line-height: 1;
 }
 .share-bar { background: var(--card) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; box-shadow: var(--lift-s) !important; animation: none !important; }
 .share-bar small { color: var(--ink-soft) !important; }
+
+/* ===== Step 8 · BitLife-style menus ===== */
+.c > b:first-child + br { display: none; }
+
+/* icon tab bar (sub-tabs): one row, icon over label */
+#ct .subtabs.tabbed { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 6px; padding: 6px; }
+#ct .subtabs.tabbed button {
+  flex-direction: column; justify-content: center; gap: 2px; min-height: 66px; padding: 6px 2px;
+  text-align: center; font-size: 14px; line-height: 1.35; font-weight: 600; color: var(--ink-soft); background: transparent; box-shadow: none; border: 0; border-radius: 12px;
+}
+#ct .subtabs.tabbed .ti { font-size: 24px; line-height: 1.15; }
+#ct .subtabs.tabbed .tl { overflow-wrap: anywhere; }
+#ct .subtabs.tabbed button.on { background: #fff; color: var(--sage-dk); font-weight: 700; box-shadow: var(--lift-s), inset 0 -3px 0 var(--sage); }
+#ct .subtabs.tabbed button:not(:disabled):active { transform: none; background: var(--paper); }
+@media (max-width: 340px) { #ct .subtabs.tabbed button { font-size: 13px; } }
+
+/* menu rows: icon tile · title · arrow */
+#ct button.mr { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; text-align: left; }
+#ct button.mr .ti { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 13px; background: var(--paper-2); font-size: 25px; line-height: 1; }
+#ct button.mr .tl { min-width: 0; overflow-wrap: anywhere; line-height: 1.55; }
+#ct button.mr .tl small { display: block; margin-top: 2px; font-size: 14px; font-weight: 500; color: var(--ink-soft); }
+#ct button.mr .chev { font-size: 28px; line-height: 1; color: var(--ink-soft); font-weight: 400; }
+#ct button.mr.pri { background: #fff; color: var(--ink); border-color: var(--line); box-shadow: var(--edge), var(--lift-s); justify-content: flex-start; text-align: left; font-weight: 700; }
+#ct button.mr.pri .ti { background: var(--terra); }
+#ct button.mr.pri:not(:disabled):active { background: var(--paper-2); box-shadow: 0 0 0 var(--line), var(--inset); }
+#ct button.mr.danger .ti { background: #FBE6E2; }
+#ct button.mr:disabled .ti { filter: grayscale(1); }
+#ct button.mr.pressed::after { display: none; }
+
+/* group titles and section headings */
+.act-group { margin: 18px 0 4px; }
+.act-group > b { display: flex; align-items: center; gap: 10px; margin: 0 2px 6px; font-size: 17px; color: var(--ink-soft); font-weight: 700; }
+.act-group > b::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--line); }
+#ct > .c.sec { padding: 4px 2px 0; margin: 8px 0 2px; background: transparent; border: 0; box-shadow: none; }
+#ct > .c.sec > b { font-size: 24px; color: var(--sage-dk); margin: 0; }
+
+/* sticky back button */
+#ct button.back { position: sticky; top: -2px; z-index: 4; width: auto; min-height: 44px; margin: 0 0 10px; padding: 6px 16px; background: var(--paper-2); border-color: var(--line); color: var(--sage-dk); font-weight: 700; box-shadow: var(--lift-s); }

@@ -657,7 +657,7 @@ function lineageTreeUI(){
   };
   let list=hist.concat([cur]).slice(-8);
   return `<div class="c lineage-tree"><b>🌳 မျိုးဆက် ${BN(S.gen)} — မိသားစုသစ်ပင်</b><small>မျိုးဆက် ၃ ကနေ စပြီး မိသားစုရဲ့ အတိတ်ကို ဒီပုံစံနဲ့ ပြပါတယ်။</small>`
-    +`<div class="tree-trunk">`+list.map((a,i)=>`<div class="tree-node ${i===list.length-1?"current":""}"><span class="tree-dot">${i===list.length-1?"✨":"🌿"}</span><div class="tree-body"><b>မျိုးဆက် ${BN(a.gen)} · ${a.nm}</b><small>${BN(a.by)}–${BN(a.y)} · အသက် ${BN(a.a)} · ${a.cause}</small><small>${lineageSummary(a)}</small></div></div>`).join("")+`</div></div>`;
+    +`<div class="tree-trunk">`+list.map((a,i)=>`<div class="tree-node ${i===list.length-1?"current":""}"><span class="tree-dot">${i===list.length-1?"✨":"🌿"}</span><div class="tree-body"><b>မျိုးဆက် ${BN(a.gen)} · ${a.nm}</b><small>${BN(a.by)}–${BN(a.y)} · အသက် ${BN(a.a)} · ${a.cause}</small><div class=\"tree-tags\">${lineageSummary(a).split(" · ").map(t=>`<span>${t}</span>`).join("")}</div></div></div>`).join("")+`</div></div>`;
 }
 
 function pf(){

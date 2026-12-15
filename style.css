@@ -950,3 +950,46 @@ body[class*="mode-"] #hd .av { filter: saturate(.6); }
 #md .share-direct { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0; }
 #md .share-direct button { flex-direction: column; justify-content: center; text-align: center; min-height: 64px; margin: 0; padding: 8px 4px; font-size: 15px; gap: 2px; }
 #md .share-other button { margin: 6px 0; }
+
+/* ===== Step 10 · family tree, town cards, mini-games, ledger ===== */
+/* family tree = vertical timeline */
+.lineage-tree .tree-trunk { position: relative; margin: 10px 0 0; padding-left: 4px; }
+.lineage-tree .tree-trunk::before { content: ""; position: absolute; left: 22px; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: var(--line); }
+.tree-node { position: relative; display: grid !important; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; align-items: start; padding: 0 0 16px !important; margin: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+.tree-dot { position: relative; z-index: 1; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 3px solid var(--line); font-size: 18px; }
+.tree-node.current .tree-dot { border-color: var(--gold); background: #FFF6DD; }
+.tree-body { min-width: 0; padding: 8px 12px; border-radius: 14px; background: #fff; border: 1px solid var(--line); box-shadow: var(--lift-s); }
+.tree-node.current .tree-body { border-color: var(--gold); background: #FFFCF3; }
+.tree-body b { display: block; font-size: 18px; line-height: 1.5; color: var(--sage-dk); }
+.tree-body small { display: block; font-size: 15px; line-height: 1.6; color: var(--ink-soft); margin: 0; }
+.tree-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tree-tags span { padding: 1px 10px; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--line); font-size: 14px; line-height: 1.7; color: var(--ink); }
+
+/* town / city cards: icon tile + text, action below */
+#ct .town-card, #ct .city-card, #md .town-card, #md .city-card { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 4px 12px; align-items: start; }
+.town-icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; background: var(--paper-2); font-size: 28px; line-height: 1; }
+.town-info { min-width: 0; }
+.town-info b { display: block; font-size: 18px; line-height: 1.5; color: var(--sage-dk); }
+#ct .town-card button, #ct .city-card button { width: 100%; max-width: none; flex: none; justify-content: center; text-align: center; margin: 8px 0 0; }
+#ct .town-card > button, #ct .city-card > button { grid-column: 1 / -1; }
+
+/* mini-game popup */
+#md.game .sh { padding-top: 14px; }
+.game-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.game-sheet-head b { font-size: 18px; line-height: 1.5; color: var(--sage-dk); }
+#md .game-close { flex: 0 0 46px; width: 46px; min-height: 46px; margin: 0; padding: 0; justify-content: center; border-radius: 50%; font-size: 18px; }
+#md.game .city-choice, #ct .city-choice { min-height: 62px; padding: 8px 12px; font-size: 18px; font-weight: 700; background: #fff !important; border: 1px solid var(--line); box-shadow: var(--edge), var(--lift-s); }
+#md.game .city-choice-art, .city-choice-art { flex: 0 0 44px; width: 44px; height: 44px; font-size: 26px; background: var(--paper-2); box-shadow: none; animation: none; }
+.city-choice-tap { margin-left: auto; font-size: 16px; font-weight: 600; color: var(--sage); opacity: 1; }
+.city-stars { font-size: 20px; letter-spacing: 3px; }
+.city-progress { display: flex; gap: 6px; margin: 8px 0 4px; }
+.city-progress i { flex: 1 1 0; height: 8px; border-radius: 6px; background: var(--paper-2); box-shadow: var(--inset); }
+.city-progress i.done { background: var(--good); box-shadow: none; }
+.city-timer { height: 8px; border-radius: 6px; background: var(--paper-2); box-shadow: var(--inset); overflow: hidden; margin-top: 8px; }
+
+/* ledger: money dashboard */
+.money-hero p { font-size: 17px; line-height: 1.9; }
+.money-hero p b { color: var(--sage-dk); }
+.money-hero p b.r { color: var(--red); }
+.badge-grid { gap: 8px; }
+.badge-pill { padding: 8px 10px; border-radius: 14px; background: #fff; border: 1px solid var(--line); box-shadow: var(--lift-s); font-size: 16px; }

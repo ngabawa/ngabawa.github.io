@@ -993,3 +993,187 @@ body[class*="mode-"] #hd .av { filter: saturate(.6); }
 .money-hero p b.r { color: var(--red); }
 .badge-grid { gap: 8px; }
 .badge-pill { padding: 8px 10px; border-radius: 14px; background: #fff; border: 1px solid var(--line); box-shadow: var(--lift-s); font-size: 16px; }
+:root { --kn-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='20' viewBox='0 0 96 20'%3E%3Cg fill='none' stroke='%23E3B95A' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M0 10 C12 0 24 0 32 10 S52 20 64 10 S84 0 96 10'/%3E%3Cpath d='M32 10 c-2-6 3-9 6-7 c3 2 1 6-2 5'/%3E%3Cpath d='M64 10 c2 6 -3 9 -6 7 c-3 -2 -1 -6 2 -5'/%3E%3C/g%3E%3Cpath d='M14 5 q4-5 9-3 q-3 5-9 3z M46 15 q4 5 9 3 q-3 -5 -9 -3z M78 5 q4-5 9-3 q-3 5-9 3z' fill='%23E3B95A' opacity='.85'/%3E%3C/svg%3E"); --kn-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23E3B95A' stroke-opacity='.55' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 90 C22 46 60 46 90 90 S158 134 180 90'/%3E%3Cpath d='M-10 10 C20 40 50 40 90 0 C130 40 160 40 190 10'/%3E%3Cpath d='M-10 170 C20 140 50 140 90 180 C130 140 160 140 190 170'/%3E%3Cpath d='M30 60 c-8-16 14-24 22-10 c6 10-6 18-12 12'/%3E%3Cpath d='M150 120 c8 16 -14 24 -22 10 c-6 -10 6 -18 12 -12'/%3E%3Cg transform='translate(90 90)'%3E%3Ccircle r='5'/%3E%3Ccircle r='9'/%3E%3Cellipse rx='4' ry='11' transform='rotate(0) translate(0 -17)'/%3E%3Cellipse rx='4' ry='11' transform='rotate(45) translate(0 -17)'/%3E%3Cellipse rx='4' ry='11' transform='rotate(90) translate(0 -17)'/%3E%3Cellipse rx='4' ry='11' transform='rotate(135) translate(0 -17)'/%3E%3Cellipse rx='4' ry='11' transform='rotate(180) translate(0 -17)'/%3E%3Cellipse rx='4' ry='11' transform='rotate(225) translate(0 -17)'/%3E%3Cellipse rx='4' ry='11' transform='rotate(270) translate(0 -17)'/%3E%3Cellipse rx='4' ry='11' transform='rotate(315) translate(0 -17)'/%3E%3C/g%3E%3Cpath d='M60 72 q14-26 36-16 q-8 24-36 16z' /%3E%3Cpath d='M120 108 q-14 26 -36 16 q8 -24 36 -16z' /%3E%3C/g%3E%3C/svg%3E"); }
+
+/* ==========================================================================
+   Step 11 · THEME: Myanmar Kanote (ကနုတ်) + Glass morphism
+   Lacquer-red backdrop with gold kanote scrollwork · frosted ivory glass panels
+   · gold hairlines · red-lacquer primary buttons. Same layout as before.
+   ========================================================================== */
+:root {
+  --font: 'FMMoeTeinPyin','Noto Sans Myanmar','Padauk','Myanmar Text',system-ui,sans-serif;
+  --font-head: 'FMMoeTeinPyin','Noto Serif Myanmar','Noto Sans Myanmar',serif;
+
+  --lac: #7A1626;  --lac-dk: #4A0E19;  --lac-bk: #22090F;       /* lacquer reds */
+  --gold: #D4A23A; --gold-lt: #F4D27A; --gold-dk: #A97A1E;
+  --jade: #14574A; --jade-dk: #0C3D34;
+  --ink: #2B1810;  --ink-soft: #6A5448;
+  --glass: rgba(255, 249, 232, .80);
+  --glass-hi: rgba(255, 251, 240, .92);
+  --glass-lo: rgba(255, 245, 220, .62);
+  --glass-edge: rgba(226, 182, 80, .75);
+  --glass-shadow: 0 10px 30px rgba(24, 4, 8, .38), inset 0 1px 0 rgba(255,255,255,.65);
+
+  --paper: var(--glass); --paper-2: rgba(122, 22, 38, .07); --card: var(--glass);
+  --line: rgba(190, 140, 50, .45);
+  --sage: var(--jade); --sage-dk: var(--lac); --terra: var(--lac); --terra-dk: var(--lac-dk);
+  --red: #B3202F; --good: #1F7A5C;
+  --lift-s: 0 2px 8px rgba(24,4,8,.18), inset 0 1px 0 rgba(255,255,255,.55);
+  --lift:   0 10px 28px rgba(24,4,8,.35), inset 0 1px 0 rgba(255,255,255,.6);
+  --edge: 0 3px 0 rgba(150,105,30,.55);
+  --inset: inset 0 2px 5px rgba(60,12,16,.22);
+}
+
+/* backdrop: lacquer gradient + gold kanote scroll tile */
+html, body {
+  background-color: var(--lac-bk);
+  background-image: var(--kn-tile), radial-gradient(120% 70% at 50% 0%, #8B1A2C 0%, #5A1021 45%, #22090F 100%);
+  background-size: 180px 180px, 100% 100%; background-attachment: fixed, fixed; background-repeat: repeat, no-repeat;
+}
+body::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(80% 50% at 50% 100%, rgba(212,162,58,.18), transparent 70%); }
+#app { background: transparent; z-index: 1; }
+@media (min-width: 600px) { #app { box-shadow: 0 0 0 1px rgba(226,182,80,.55), 0 0 60px rgba(0,0,0,.5); background: rgba(34,9,15,.28); } }
+
+/* glass bars */
+#hd, #st, #pdock, #ib {
+  background: var(--glass-hi); border: 0; backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+}
+#hd { position: relative; border-bottom: 1px solid var(--glass-edge); box-shadow: 0 6px 18px rgba(24,4,8,.35); padding-bottom: 14px; }
+#hd::after, #pdock::before { content: ""; position: absolute; left: 0; right: 0; height: 18px; background: var(--kn-band) repeat-x center / auto 18px; pointer-events: none; }
+#hd::after { bottom: -9px; z-index: 3; filter: drop-shadow(0 1px 1px rgba(24,4,8,.5)); }
+#st { border-top: 1px solid var(--glass-edge); }
+#pdock { border-top: 1px solid var(--glass-edge); box-shadow: 0 -8px 22px rgba(24,4,8,.35); }
+#pdock::before { top: -9px; filter: drop-shadow(0 -1px 1px rgba(24,4,8,.5)); }
+#ib { border-bottom: 1px solid var(--glass-edge); }
+#hd .av { box-shadow: 0 0 0 3px var(--gold-lt), 0 0 0 5px var(--lac), var(--lift-s); background: #FFF3D2; }
+#hd .nm b { color: var(--lac-dk); }
+#hd .nm small:first-of-type { color: var(--jade); }
+#hd .m { background: linear-gradient(180deg, #FFF8E4, #F6E3B0); border: 1px solid var(--gold); box-shadow: 0 3px 0 var(--gold-dk), var(--lift-s); color: var(--lac-dk); }
+#st .b i { background: rgba(60,12,16,.16); }
+
+/* story column */
+#ct { background: transparent; }
+#ct > div:not([class]), #ct > div.n:not(.c):not(.ev):not(.y) {
+  margin: 8px 0; padding: 8px 14px; border-radius: 14px; font-style: normal; color: var(--ink-soft);
+  background: var(--glass-lo); border: 1px solid rgba(226,182,80,.4);
+}
+/* year banner = red lacquer plaque with gold lettering */
+#ct > .y {
+  border: 1px solid var(--gold); color: var(--gold-lt);
+  background: linear-gradient(100deg, rgba(122,22,38,.94), rgba(74,14,25,.94));
+  box-shadow: 0 6px 16px rgba(24,4,8,.4), inset 0 1px 0 rgba(255,220,140,.35); text-shadow: 0 1px 2px rgba(0,0,0,.4);
+  position: relative; overflow: hidden;
+}
+#ct > .y::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: var(--kn-band) repeat-x center / auto 12px; opacity: .55; pointer-events: none; }
+#ct > .y .yr { color: #F7E3AE; }
+
+/* glass cards */
+#ct .c, #md .c, .c, #ct > .ev, .situation-card, .situation-hero, .compass-card, .teach-card, .insurance-card, .fortune-card, .profile-short,
+.tree-body, .mode-meta > div, .badge-pill, .mode-year, .tree-tags span {
+  background: var(--glass) !important; border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); color: var(--ink);
+}
+#ct > .ev { border-left-width: 5px; }
+#ct .c > b:first-child, #md .c > b:first-child, .act-group > b, #ct > .c.sec > b, .town-info b, .tree-body b { color: var(--lac); }
+.hero h2, .mode-title h1 { color: var(--lac-dk); }
+.situation-hero, .compass-card, .fortune-card { border-left: 5px solid var(--gold) !important; }
+#ct > .ev .ek { background: rgba(122,22,38,.09); border: 1px solid rgba(226,182,80,.55); }
+.chip.up { background: rgba(31,122,92,.14); } .chip.dn { background: rgba(179,32,47,.12); }
+#ct > .c.sec, #ct > .c.sec > b { background: transparent !important; border: 0; box-shadow: none; }
+#ct > .c.sec > b { color: var(--gold-lt); text-shadow: 0 2px 6px rgba(0,0,0,.55); }
+.act-group > b { color: var(--gold-lt); text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.act-group > b::after { background: linear-gradient(90deg, var(--gold), transparent); height: 2px; }
+.mode-section-label { color: var(--gold-lt); text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.mode-section-label::after { background: linear-gradient(90deg, var(--gold), transparent); height: 2px; }
+
+/* buttons: glass with gold edge; primary = red lacquer with gold lettering */
+#ct button, #md button, .sh button {
+  background: var(--glass-hi); border: 1px solid var(--glass-edge); color: var(--ink);
+  box-shadow: var(--edge), var(--lift-s);
+}
+#ct button:not(:disabled):active, #md button:not(:disabled):active { background: rgba(244,210,122,.55); box-shadow: 0 0 0 transparent, var(--inset); }
+#ct button.pri, #md button.pri, #ct button.lineage-restart, #md button.lineage-restart {
+  background: linear-gradient(180deg, #A3202F, #6E1322) !important; border: 1px solid var(--gold); color: var(--gold-lt) !important;
+  text-shadow: 0 1px 2px rgba(0,0,0,.5); box-shadow: 0 3px 0 #3B0A12, 0 6px 14px rgba(24,4,8,.35), inset 0 1px 0 rgba(255,220,140,.4) !important;
+}
+#ct button.pri:not(:disabled):active, #md button.pri:not(:disabled):active { background: #6E1322 !important; box-shadow: none !important; }
+#ct button.secondary, #md button.secondary { background: rgba(20,87,74,.12); color: var(--jade-dk); border-color: var(--jade); }
+#ct button.danger, #md button.danger { background: rgba(179,32,47,.10); color: var(--red); border-color: var(--red); box-shadow: 0 3px 0 rgba(120,20,30,.4), var(--lift-s); }
+#ct button.mr.pri { background: var(--glass-hi) !important; color: var(--ink) !important; text-shadow: none; border: 1px solid var(--glass-edge); box-shadow: var(--edge), var(--lift-s) !important; }
+#ct button.mr .ti { background: linear-gradient(180deg, #FFF3CF, #F0D58C); border: 1px solid var(--gold); }
+#ct button.mr.pri .ti { background: linear-gradient(180deg, #A3202F, #6E1322); border-color: var(--gold); }
+#ct button.mr .chev { color: var(--gold-dk); }
+#ct button.back { background: var(--glass-hi); color: var(--lac); }
+#ct[data-tab="0"] > .c.n ~ button::before, .decision-actions button::before { background: linear-gradient(180deg, #A3202F, #6E1322); color: var(--gold-lt); border: 1px solid var(--gold); }
+
+/* tab bars */
+#ct .subtabs { background: var(--glass-lo); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+#ct .subtabs.tabbed button { background: transparent !important; border: 0; box-shadow: none; color: var(--ink-soft); }
+#ct .subtabs.tabbed button.on { background: linear-gradient(180deg, #A3202F, #6E1322) !important; color: var(--gold-lt); text-shadow: 0 1px 2px rgba(0,0,0,.5); box-shadow: 0 3px 0 #3B0A12, inset 0 1px 0 rgba(255,220,140,.4); }
+#pdock .pd-tab.on { background: rgba(122,22,38,.10); box-shadow: inset 0 -3px 0 var(--gold), var(--inset); }
+#pdock .pd-tab.on .lb { color: var(--lac); }
+#pdock .pd-chip { background: var(--glass-hi); border: 1px solid var(--glass-edge); }
+#pdock .pd-info b { color: var(--lac-dk); }
+#pdock .pd-hero {
+  background: radial-gradient(circle at 35% 28%, #C32A3C, #6E1322 70%); border: 4px solid var(--gold); color: var(--gold-lt); text-shadow: 0 1px 2px rgba(0,0,0,.55);
+  box-shadow: 0 4px 0 #3B0A12, 0 0 0 3px rgba(122,22,38,.55), 0 10px 22px rgba(24,4,8,.55), inset 0 2px 0 rgba(255,220,140,.4);
+}
+#pdock .pd-hero:disabled { background: #8F7E73; border-color: #C9B79A; box-shadow: 0 4px 0 #5E5048; color: #EEE3CF; }
+
+/* popups = strong glass sheet */
+#md { background: rgba(24,4,8,.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+#md .sh { background: var(--glass-hi); border: 1px solid var(--glass-edge); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); box-shadow: var(--lift); position: relative; }
+#md .sh::before { content: ""; display: block; height: 16px; margin: -6px 0 6px; background: var(--kn-band) repeat-x center / auto 16px; }
+#md .sh > b:first-child { color: var(--lac); }
+#md.game .sh { border: 1px solid var(--gold); }
+.ts { background: linear-gradient(180deg, #5A1021, #3B0A12); color: var(--gold-lt); border: 1px solid var(--gold); }
+
+/* inputs */
+#ct input, #ct select, #ct textarea, #md input, #md select, #md textarea { background: rgba(255,252,242,.95); border: 1px solid var(--glass-edge); }
+
+/* mode screens: glass notice, accent colours kept */
+body[class*="mode-"] #ct { background: transparent; }
+.mode-screen { background: var(--glass) !important; border: 1px solid var(--glass-edge); border-top: 8px solid var(--mc); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: var(--glass-shadow); }
+.mode-icon { background: rgba(255,255,255,.6); border: 1px solid var(--glass-edge); }
+.mode-year { background: rgba(255,255,255,.7) !important; }
+
+/* family tree line = gold */
+.lineage-tree .tree-trunk::before { background: linear-gradient(180deg, var(--gold), rgba(212,162,58,.25)); }
+.tree-dot { background: #FFF3CF; border-color: var(--gold); }
+.tree-node.current .tree-dot { background: linear-gradient(180deg, #FFE9A8, #F0C55A); border-color: var(--gold-dk); }
+.tree-node .tree-body { background: var(--glass) !important; }
+.tree-node.current .tree-body { border-color: var(--gold-dk); }
+.city-progress i { background: rgba(60,12,16,.18); }
+.share-bar { background: var(--glass) !important; }
+::-webkit-scrollbar-thumb { background: rgba(212,162,58,.6); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #hd, #st, #pdock, #ib, #md .sh, .mode-screen { background: rgba(255,249,232,.97) !important; }
+}
+
+/* ----- size boost: FMMoeTeinPyin has a small x-height, so everything is a step larger ----- */
+:root { --fs: 20px; --fs-sm: 17px; --fs-lg: 23px; }
+#hd .nm b { font-size: 23px; } #hd .nm small { font-size: 16px; } #hd .nm small:first-of-type { font-size: 17px; } #hd .m { font-size: 18px; }
+#st .b span, #st .b em { font-size: 17px; } #st .b i { height: 13px; }
+#ct > .y .ag { font-size: 27px; } #ct > .y .yr { font-size: 17px; }
+#ct > .ev { font-size: 20px; line-height: 1.75; } .chip { font-size: 16px; }
+#ct button, #md button, .sh button { font-size: 20px; }
+#ct .subtabs.tabbed button { font-size: 16px; } #ct .subtabs.tabbed .ti { font-size: 26px; }
+#pdock .pd-tab .lb { font-size: 15px; } #pdock .pd-info b { font-size: 18px; } #pdock .pd-info small { font-size: 15px; }
+#pdock .pd-hero b { font-size: 30px; } #pdock .pd-hero small { font-size: 15px; }
+#ct .c > b:first-child, #md .c > b:first-child { font-size: 23px; }
+#ct .c small, #md .c small { font-size: 17px; }
+.act-group > b, .mode-section-label { font-size: 19px; }
+.mode-title h1 { font-size: 27px; } .mode-title p { font-size: 18px; } .mode-meta small { font-size: 16px; } .mode-meta b { font-size: 20px; } .mode-kicker { font-size: 16px; }
+.tree-body b { font-size: 20px; } .tree-body small { font-size: 17px; } .tree-tags span { font-size: 15px; }
+#ct button.mr .tl small { font-size: 16px; }
+#md .sh > b:first-child { font-size: 24px; }
+.ts { font-size: 19px; }
+@media (max-width: 360px) { :root { --fs: 18px; --fs-sm: 15px; --fs-lg: 21px; } }
+
+/* memorial card on glass: make every line readable */
+.funeral-card { background: var(--glass-hi) !important; }
+.funeral-card .funeral-title { color: var(--lac-dk); }
+.funeral-card .funeral-sub, .funeral-card .funeral-bio, .funeral-card .funeral-quote, .funeral-card .fc-text { color: var(--ink) !important; }
+.funeral-card .funeral-viral { color: var(--lac) !important; background: rgba(122,22,38,.08) !important; border: 1px solid var(--glass-edge) !important; }
+.funeral-card .funeral-comments { background: rgba(255,255,255,.55) !important; border: 1px solid var(--glass-edge); }
+.funeral-card .funeral-comments > b, .funeral-card .fc-name { color: var(--lac) !important; }
+.funeral-card .fc-name small { color: var(--ink-soft) !important; }

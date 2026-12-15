@@ -3987,11 +3987,11 @@ start();
     var inStory = typeof TB !== "undefined" && TB === 0; ct.dataset.tab = typeof TB !== "undefined" ? TB : "";
     [].forEach.call(ct.querySelectorAll("button"), function (b) {
       if (b.dataset.m || b.closest(".subtabs") || b.closest(".c") || b.closest("#md")) return;
-      var p = b.parentNode; if (p !== ct && !p.classList.contains("act-cats")) return;
+      var p = b.parentNode; if (p !== ct && !p.classList.contains("act-cats") && !p.classList.contains("mode-actions")) return;
       b.dataset.m = "1";
       var html = b.innerHTML.trim();
       if (html.charAt(0) === "\u2039") { b.classList.add("back"); return; }
-      if (inStory || b.matches(".c.n ~ button")) return;
+      if ((inStory && p === ct) || b.matches(".c.n ~ button")) return;
       var m = html.match(LEAD); if (!m) return;
       var rest = html.slice(m[0].length), chev = /\u203A\s*$/.test(rest);
       rest = rest.replace(/\s*\u203A\s*$/, "");

@@ -725,7 +725,7 @@ function activityUI(){
 }
 function familyUI(){return fam()}
 function settingsUI(){
-  return `<div class="c profile-short"><b>👤 ကိုယ်ရေးအချက်အလက်</b><small>ဇာတ်ကောင်ရဲ့ အခြေအနေ၊ အောင်မြင်မှုနဲ့ မျိုးရိုးမှတ်တမ်းကို ကြည့်ပါ။</small><button class="pri" onclick="pf()">ပရိုဖိုင် ဖွင့်မယ် ›</button></div>`+sett();
+  return `<div class="c profile-short"><b>👤 ကိုယ်ရေးအချက်အလက်</b><small>ဇာတ်ကောင်ရဲ့ အခြေအနေ၊ အောင်မြင်မှုနဲ့ မျိုးရိုးမှတ်တမ်းကို ကြည့်ပါ။</small><button class="pri" onclick="pf()">ပရိုဖိုင် ဖွင့်မယ် ›</button></div><div class="c"><b>❓ ကစားနည်း</b><small>အခြေခံ ကစားနည်း ၄ ဆင့်ကို ပြန်ကြည့်ပါ။</small><button onclick="tutStart()">ကစားနည်း ပြန်ကြည့်မယ် ›</button></div>`+sett();
 }
 function quickDo(fn){let d=document.getElementById("md");if(d)d.remove();fn()}
 function quickActs(){
@@ -3815,8 +3815,10 @@ start();
     s.connect(fl); fl.connect(g); g.connect(this.master); s.start(t); s.stop(t + dur + 0.05);
   };
   var N = { C5: 523.25, E5: 659.25, G5: 783.99, B5: 987.77, D4: 293.66, Eb4: 311.13, G3: 196, Fs3: 185, F3: 174.61 };
+  var HAPTIC = { click: 8, page: 6, tab: 6, pop: 5, open: 10, coin: 12, age: 22, good: [18, 40, 18], uhoh: [45, 60, 45], gossip: 20, chime: 14 };
   SoundEngine.prototype.play = function (k) {
     if (this.muted || !this[k]) return; try { this[k](); } catch (e) {}
+    try { if (HAPTIC[k] && navigator.vibrate) navigator.vibrate(HAPTIC[k]); } catch (e) {}
   };
   SoundEngine.prototype.tick = function () {                       /* fountain-pen tick, pitched randomly, rate-limited */
     var now = performance.now(); if (now - this.lastTick < 45) return; this.lastTick = now;
@@ -3829,7 +3831,13 @@ start();
   };
   SoundEngine.prototype.uhoh = function () { this.tone(N.G3, 0, 0.2, "sawtooth", 0.05, N.G3); this.tone(N.Fs3, 0.2, 0.2, "sawtooth", 0.05); this.tone(N.F3, 0.4, 0.45, "sawtooth", 0.05, N.F3 * 0.9); };
   SoundEngine.prototype.gossip = function () { var s = this; [N.D4, N.Eb4, N.D4].forEach(function (f, i) { s.tone(f, i * 0.16, 0.22, "triangle", 0.1); s.tone(f * 2, i * 0.16, 0.06, "square", 0.02); }); };
-  SoundEngine.prototype.age = function () { this.page(); var s = this; setTimeout(function () { s.play("good"); }, 260); };
+  SoundEngine.prototype.age = function () { this.page(); var s = this; setTimeout(function () { s.play("chime"); }, 240); };
+  SoundEngine.prototype.pop = function () { var now = performance.now(); if (now - (this.lastPop || 0) < 70) return; this.lastPop = now; this.tone(620, 0, 0.09, "sine", 0.09, 1050); this.tone(1320, 0.045, 0.07, "sine", 0.035); };
+  SoundEngine.prototype.tab = function () { this.tone(430, 0, 0.08, "triangle", 0.1, 300); this.noise(0, 0.05, 1900, 900, 0.03, 1.5); };
+  SoundEngine.prototype.open = function () { this.noise(0, 0.24, 450, 2600, 0.07, 0.8); this.tone(520, 0, 0.14, "sine", 0.06, 780); this.tone(784, 0.08, 0.18, "sine", 0.05); };
+  SoundEngine.prototype.coin = function () { this.tone(1318.5, 0, 0.07, "square", 0.025); this.tone(1760, 0.07, 0.34, "sine", 0.1); this.tone(3520, 0.07, 0.14, "sine", 0.03); };
+  SoundEngine.prototype.sparkle = function () { var s = this; for (var i = 0; i < 4; i++) s.tone(1700 + Math.random() * 1900, i * 0.055, 0.1, "sine", 0.035); };
+  SoundEngine.prototype.chime = function () { var s = this; [784, 1046.5, 1318.5].forEach(function (f, i) { s.tone(f, i * 0.09, 0.7, "sine", 0.08); s.tone(f * 2.76, i * 0.09, 0.2, "sine", 0.02); }); };
   var SE = new SoundEngine(); window.SoundEngine = SoundEngine; window.paperSound = SE;
 
   /* ================= STEPS 3 + 4 · dock with liquid notch + hero button ================= */
@@ -3845,7 +3853,7 @@ start();
     app.appendChild(dock);
     dock.addEventListener("click", function (e) {
       var t = e.target.closest(".pd-tab, #pd-home, #pd-quick, #pd-set, #pd-age"); if (!t || !gameS()) return;
-      if (t.classList.contains("pd-tab")) { SE.play("page"); window.goTab(+t.dataset.t); }
+      if (t.classList.contains("pd-tab")) { SE.play("tab"); window.goTab(+t.dataset.t); }
       else if (t.id === "pd-home") window.goLifestyle();
       else if (t.id === "pd-quick") window.quickActs();
       else if (t.id === "pd-set") window.goTab(4);
@@ -3859,7 +3867,7 @@ start();
   function ageUp(btn) {
     if (busy || btn.disabled) return; busy = true; btn.disabled = true;
     var old = readAge(), app = $("#app");
-    SE.play("click"); SE.play("age");
+    SE.play("click"); SE.play("age"); btn.classList.add("spin"); setTimeout(function () { btn.classList.remove("spin"); }, 700);
     if (!reduce && app) { var f = document.createElement("div"); f.className = "pflip"; app.appendChild(f); setTimeout(function () { f.remove(); }, 700); }
     setTimeout(function () {
       try { window.next(); } catch (e) { console.error(e); }
@@ -3917,12 +3925,12 @@ start();
       el.classList.add("hold"); var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: function (t) { return t.parentNode.closest && t.parentNode.closest(".chips") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } }), n;
       while ((n = w.nextNode())) { if (n.nodeValue.trim()) { var g = graphemes(n.nodeValue); parts.push({ n: n, g: g, full: n.nodeValue }); n.nodeValue = ""; } }
     });
-    if (!parts.length) { rows.forEach(function (r) { r.classList.remove("hold"); }); return; }
+    if (!parts.length) { rows.forEach(function (r) { r.classList.remove("hold"); popChips(r); }); return; }
     var total = parts.reduce(function (a, p) { return a + p.g.length; }, 0), per = total > 260 ? 3 : total > 120 ? 2 : 1;
     var pi = 0, gi = 0, timer = null, ct = $("#ct");
     var last = rows[rows.length - 1]; last.classList.add("tw-cursor");
     function done() {
-      clearInterval(timer); rows.forEach(function (r) { r.classList.remove("hold"); }); parts.forEach(function (p) { p.n.nodeValue = p.full; }); last.classList.remove("tw-cursor");
+      clearInterval(timer); rows.forEach(function (r) { r.classList.remove("hold"); popChips(r); }); parts.forEach(function (p) { p.n.nodeValue = p.full; }); last.classList.remove("tw-cursor");
       tw.running = false; tw.finish = null; if (ct) ct.removeEventListener("click", skip, true);
     }
     function skip() { done(); }
@@ -3937,6 +3945,36 @@ start();
       if (!parts[pi]) done(); else if (ct && ct.scrollHeight - ct.scrollTop - ct.clientHeight < 140) ct.scrollTop = ct.scrollHeight;
     }, 24);
   }
+
+
+  /* ================= Step 14 · fun layer: floating deltas, confetti, chip pops ================= */
+  function popChips(row) {
+    if (reduce || !row || !row.querySelectorAll) return;
+    [].forEach.call(row.querySelectorAll(".chip"), function (c, i) {
+      c.style.setProperty("--d", i); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+      if (i < 3) setTimeout(function () { SE.play("pop"); }, i * 110 + 120);
+    });
+  }
+  function floatDelta(box, d) {
+    if (reduce || !box || Math.abs(d) < 1) return;
+    var r = box.getBoundingClientRect(), el = document.createElement("div");
+    el.className = "dfloat " + (d > 0 ? "up" : "dn"); el.textContent = (d > 0 ? "+" : "\u2212") + toMy(Math.round(Math.abs(d)));
+    el.style.left = (r.right - 52) + "px"; el.style.top = (r.top - 8) + "px"; document.body.appendChild(el); setTimeout(function () { el.remove(); }, 1150);
+    box.classList.remove("flash-up", "flash-dn"); void box.offsetWidth; box.classList.add(d > 0 ? "flash-up" : "flash-dn");
+    setTimeout(function () { box.classList.remove("flash-up", "flash-dn"); }, 900);
+  }
+  var lastCf = 0;
+  window.confetti = function (x, y, n) {
+    if (reduce) return; var now = Date.now(); if (now - lastCf < 1800) return; lastCf = now;
+    var E = ["\u2728", "\uD83C\uDF89", "\uD83E\uDEB7", "\u2B50", "\uD83D\uDC9B"]; n = n || 18;
+    for (var i = 0; i < n; i++) {
+      var e = document.createElement("i"); e.className = "cf"; e.textContent = E[i % E.length];
+      e.style.left = x + "px"; e.style.top = y + "px";
+      e.style.setProperty("--dx", (Math.random() * 280 - 140) + "px"); e.style.setProperty("--dy", (-70 - Math.random() * 190) + "px"); e.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+      e.style.animationDelay = (Math.random() * 0.12) + "s"; document.body.appendChild(e);
+      (function (el) { setTimeout(function () { el.remove(); }, 1700); })(e);
+    }
+  };
 
   /* ================= Step 7 · story cards: icon badge + colour kind + stat chips ================= */
   var KIND = { "\uD83D\uDCF0": "news", "\uD83E\uDDD1": "me", "\uD83D\uDC6A": "fam", "\u279C": "act", "\u26A0": "warn", "\uD83C\uDFE6": "bank", "\uD83D\uDEAC": "bad", "\uD83D\uDE14": "mood", "\uD83C\uDFDB": "era", "\uD83C\uDF92": "me", "\uD83D\uDCBC": "me", "\uD83D\uDE4F": "me", "\uD83D\uDCF1": "news", "\uD83D\uDCFB": "news", "\uD83C\uDFAC": "news", "\uD83C\uDF31": "fam", "\uD83C\uDF89": "fam" };
@@ -4002,9 +4040,35 @@ start();
       if (r.classList && r.classList.contains("c") && r.children.length === 1 && r.firstElementChild.tagName === "B" && r.textContent.trim() === r.firstElementChild.textContent.trim()) r.classList.add("sec");
     });
   }
+
+  /* ================= Step 12 · first-time tutorial (4 cards, shown once, replay from settings) ================= */
+  var TUT = [
+    ["\uD83E\uDEB7", "ငါ့ဘဝ ကို ကြိုဆိုပါတယ်", "၁၉၂၀ ကနေ စပြီး မင်းရဲ့ ဘဝကို နှစ်စဉ် ရွေးချယ်ကြရမယ်။ အောက်ခြေက အနီရောင် ခလုတ် <b>+၁</b> ကို နှိပ်ရင် အသက်တစ်နှစ် ကြီးပြီး ဇာတ်လမ်း ဆက်သွားမယ်။"],
+    ["\uD83D\uDCDC", "ဇာတ်လမ်းကဒ်တွေ ဖတ်ပါ", "နှစ်တိုင်း ဖြစ်ရပ်တွေက ကဒ်လေးတွေနဲ့ ပေါ်လာမယ်။ ကဒ်အောက်က အစိမ်း/အနီ အမှတ်လေးတွေက ကျန်းမာရေး၊ စိတ်ခွန်အား စတာတွေ တက်သလား ကျသလား ပြပါတယ်။ ရွေးချယ်စရာ ပေါ်လာရင် အရင်ဆုံး ဆုံးဖြတ်ပါ။"],
+    ["\u26A1", "လှုပ်ရှားမှု ၅ ခု", "တစ်နှစ်မှာ လှုပ်ရှားမှု ၅ ကြိမ် လုပ်လို့ရတယ်။ <b>လှုပ်ရှားမှု</b> နဲ့ <b>အခြေအနေ</b> တက်ဘ်တွေမှာ စာဖတ်၊ လေ့ကျင့်ခန်း၊ ပညာသင်၊ အလုပ်လုပ်တာတွေ ရွေးနိုင်တယ်။ မသုံးဘဲ +၁ နှိပ်လည်း ရတယ်။"],
+    ["\uD83D\uDCCA", "မီတာ ၄ ခုကို ကြည့်ပါ", "ကျန်းမာရေး၊ ရုပ်ရည်၊ စိတ်ခွန်အား၊ ဉာဏ်ပညာ ကို <b>၅၀% အောက်</b> မကျအောင် ထိန်းပါ။ မိသားစုကို ဂရုစိုက်ရင် မျိုးဆက်တွေ ဆက်ကစားလို့ ရမယ်။ ပျော်ရွှင်ပါစေ!"]
+  ];
+  function tutSeen() { try { return localStorage.getItem("ngb_tut") === "1"; } catch (e) { return true; } }
+  window.tutDone = function () { var m = document.getElementById("md"); if (m) m.remove(); };
+  window.tutStep = function (i) {
+    try { localStorage.setItem("ngb_tut", "1"); } catch (e) {}
+    var t = TUT[i], last = i === TUT.length - 1, dots = TUT.map(function (_, k) { return "<i class='" + (k === i ? "on" : "") + "'></i>"; }).join("");
+    window.sheet("<div class='tut'><div class='tut-ic'>" + t[0] + "</div><h2>" + t[1] + "</h2><p>" + t[2] + "</p><div class='tut-dots'>" + dots + "</div>" +
+      "<button class='pri' onclick='" + (last ? "tutDone()" : "tutStep(" + (i + 1) + ")") + "'>" + (last ? "စကစားမယ်" : "နောက်တစ်ခု ›") + "</button></div>");
+  };
+  window.tutStart = function () { window.tutStep(0); };
+  var tutTimer = 0;
+  function maybeTutorial() {
+    if (tutSeen() || tutTimer) return;
+    tutTimer = setTimeout(function () {
+      tutTimer = 0; var d = $("#pdock");
+      if (tutSeen() || !d || d.hidden || document.getElementById("md") || document.body.className.indexOf("mode-") > -1) return;
+      window.tutStep(0);
+    }, 900);
+  }
   function onCt() {
     if (tw.finish) tw.finish();
-    var ct = $("#ct"); if (ct) { decorate(ct); menuize(ct); } if (!ct || reduce) return;
+    var ct = $("#ct"); if (ct) { decorate(ct); menuize(ct); maybeTutorial(); [].forEach.call(ct.querySelectorAll(":scope > .n"), function (r, i) { r.style.setProperty("--i", i); }); } if (!ct || reduce) return;
     var on = $("#tb .main-tab.on"), tab0 = on && on === $("#tb").children[0];
     if (!tab0) return;
     var rows = [].slice.call(ct.querySelectorAll(":scope > .n")).slice(-5);
@@ -4018,7 +4082,7 @@ start();
   var lastAge = null, batch = 0, bt = null;
   function watchHeader() {
     var hd = $("#hd"); if (!hd) return;
-    new MutationObserver(function () { var a = readAge(); if (a !== null) { lastAge = a; } }).observe(hd, { childList: true, subtree: true, characterData: true });
+    var lastM = null; new MutationObserver(function () { var a = readAge(); if (a !== null) { lastAge = a; } var G = gameS(); if (G && typeof G.m === "number") { if (lastM !== null && G.m > lastM + 0.5) { SE.play("coin"); var mm = $("#hd .m"); if (mm && !reduce) { mm.classList.remove("pop"); void mm.offsetWidth; mm.classList.add("pop"); } } lastM = G.m; } }).observe(hd, { childList: true, subtree: true, characterData: true });
   }
   function watchStats() {
     var st = $("#st"); if (!st) return;
@@ -4026,13 +4090,13 @@ start();
       [].forEach.call(st.querySelectorAll(".b em"), function (em) {
         var v = toNum(em.textContent); if (isNaN(v)) return;
         if (em.__v === undefined) { em.__v = v; return; }
-        if (v !== em.__v) { batch += v - em.__v; em.__v = v; clearTimeout(bt); bt = setTimeout(function () { var s = batch; batch = 0; if (s >= 6) SE.play("good"); else if (s <= -6) SE.play("uhoh"); }, 220); }
+        if (v !== em.__v) { var dlt = v - em.__v; floatDelta(em.closest(".b"), dlt); batch += dlt; em.__v = v; clearTimeout(bt); bt = setTimeout(function () { var s = batch; batch = 0; if (s >= 6) { SE.play("good"); window.confetti(window.innerWidth / 2, window.innerHeight * 0.58); } else if (s <= -6) { SE.play("uhoh"); var h = $("#hd"); if (h && !reduce) { h.classList.remove("shake"); void h.offsetWidth; h.classList.add("shake"); } } else if (s >= 2) SE.play("sparkle"); }, 220); }
       });
     }).observe(st, { childList: true, subtree: true, characterData: true });
   }
   function watchPopups() {
     new MutationObserver(function (recs) {
-      recs.forEach(function (r) { [].forEach.call(r.addedNodes, function (n) { if (n.nodeType === 1 && n.id === "md" && n.querySelector(".decision-actions")) SE.play("gossip"); }); });
+      recs.forEach(function (r) { [].forEach.call(r.addedNodes, function (n) { if (n.nodeType === 1 && n.id === "md") SE.play(n.querySelector(".decision-actions") ? "gossip" : "open"); }); });
     }).observe(document.body, { childList: true });
   }
 

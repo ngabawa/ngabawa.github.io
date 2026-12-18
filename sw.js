@@ -1,5 +1,5 @@
 /* ငါ့ဘဝ - offline-first service worker. Bump VERSION whenever you publish new files. */
-const VERSION = 'ngb-v2.0.0';
+const VERSION = 'ngb-v2.1.0';
 const CORE = ['./', 'index.html', 'style.css', 'game.js', 'FMMoeTeinPyin.ttf', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon.ico'];
 

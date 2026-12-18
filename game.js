@@ -1072,7 +1072,7 @@ function downloadStoryCard(){
 function heirButtons(){
   let ok=S.kids.map((k,i)=>[k,i]).filter(x=>x[0].rel>80);
   return (ok.length
-    ?ok.map(x=>`<button class="pri" onclick="hr(${x[1]})">▶ ဆက်ခံသူ - ${x[0].n} အဖြစ် ဆက်ကစားမယ် (အသက် ${BN(S.y-x[0].by)} · ❤️${Math.round(x[0].rel)}%)</button>`).join("")
+    ?ok.map(x=>`<button class="pri" onclick="hr(${x[1]})">▶ ဆက်ခံသူ - ${x[0].n} အဖြစ် ဆက်ကစားမယ် (အသက် ${BN(S.y-x[0].by)} · ❤️${Math.round(x[0].rel)}%)${bizHint(x[0])}</button>`).join("")
       +`<button class="pri lineage-restart" onclick="restartGeneration()">🌱 ဒီမိသားစုရဲ့ မွေးနှစ်ကနေ မျိုးဆက်သစ် ပြန်စမယ် (မျိုးရိုးမှတ်တမ်း ကျန်မယ်)</button>`
     :`<button class="pri lineage-restart" onclick="restartGeneration()">🌱 ဆက်ခံသူမရှိပါ · မျိုးဆက်သစ် ပြန်စမယ် (မျိုးရိုးမှတ်တမ်း ကျန်မယ်)</button>`);
 }
@@ -2149,7 +2149,7 @@ const ETW={1:["တောင်ကြီး","လားရှိုး","ကျ�
 const town=(e,rg)=>{let a=(e>0&&e<7&&R(10)<7)?ETW[e]:(rg==0?TW.c:rg==1?TW.r:TW.x);return a[R(a.length)]};
 const EA=[[1920,"",1],[2030,"ဖက်ဒရယ်ဒီမိုကရေစီ ပြုပြင်ရေးခေတ် စတင်လာပြီ။ (စိတ်ကူးဇာတ်လမ်း)",1.1],[2040,"တိုးတက်ရေးပါတီခေတ် စတင်လာပြီ။ (စိတ်ကူးဇာတ်လမ်း)",1.8],[2050,"အာဆီယံတွင် တည်ငြိမ်ငြိမ်းချမ်းသော နိုင်ငံအဖြစ် ရပ်တည်လာပြီ။",3],[2100,"အခြေခံအဆောက်အအုံနှင့် နည်းပညာ ဖွံ့ဖြိုးတိုးတက်လာပြီ။",5.5],[2200,"ဘက်မလိုက် ငြိမ်းချမ်းသော နိုင်ငံအဖြစ် ဆက်လက်ရပ်တည်နေသည်။",4.2],[2300,"ငြိမ်းချမ်းပြည့်စုံသော နိုင်ငံတစ်ခု ဖြစ်လာပြီ။",6.5]];
 const EM=()=>+(econBench().sal/1500).toFixed(4);
-function era(){runConsequences();let e=EA.filter(e=>S.y>=e[0]).pop();if(e&&e!=S.eo){S.eo=e;if(e[1])lg("🌏 "+e[1],"r")}S.kids.forEach(k=>{k.rel=cl(k.rel-1);let g=S.y-k.by;if(g>=6&&g<=17)k.edu=Math.min(10,k.edu+(S.f>=1||S.m>3000?.6:.3))});S.sr=cl(S.sr-1);parents()}
+function era(){runConsequences();famBizYear();let e=EA.filter(e=>S.y>=e[0]).pop();if(e&&e!=S.eo){S.eo=e;if(e[1])lg("🌏 "+e[1],"r")}S.kids.forEach(k=>{k.rel=cl(k.rel-1);let g=S.y-k.by;if(g>=6&&g<=17)k.edu=Math.min(10,k.edu+(S.f>=1||S.m>3000?.6:.3))});S.sr=cl(S.sr-1);parents()}
 
 const KV=[["စာမေးပွဲရလဒ် မကောင်းဘဲ ပြန်လာတယ်။",[["ကြိုးစားထားတာကို ချီးကျူးပြီး အကြောင်းရင်းကို အတူရှာမယ်",8,5,"ကြိုးစားအားထုတ်မှုကို အသိအမှတ်ပြုပေးရင် ကလေးက စိတ်ဓာတ်တက်တယ်။"],["ဆူပြီး တခြားကလေးနဲ့ နှိုင်းယှဉ်မယ်",-10,-3,"နှိုင်းယှဉ်ခံရရင် ကလေးက ကိုယ့်ကိုယ်ကို ယုံကြည်မှု လျော့တတ်တယ်။"],["မမေးဘဲ ဒီအတိုင်း ထားလိုက်မယ်",-4,-1,"ဂရုမစိုက်မိရင် ကလေးနဲ့ ဝေးကွာသွားတတ်တယ်။"]]],
 ["ကလေးက လိမ်ညာထားတာ သိလိုက်ရတယ်။",[["အေးအေးဆေးဆေး မေးပြီး အမှန်ပြောခွင့်ပေးမယ်",7,4,"ကြောက်အောင်ခြောက်တာထက် ယုံကြည်မှု တည်ဆောက်ပေးတာ ပိုကောင်းတယ်။"],["ရိုက်မယ်",-15,-5,"ရိုက်နှက်ရင် ကြောက်စိတ်ပဲ ကျန်ပြီး ဆက်ဆံရေး ထိခိုက်တယ်။"],["မသိချင်ယောင် ဆောင်နေမယ်",-3,-2,"လွှတ်ထားလိုက်ရင် အကျင့်ဆိုး ဖြစ်သွားနိုင်တယ်။"]]],
@@ -2193,11 +2193,12 @@ function end(){
 
 function hr(i){
   let modal=document.getElementById("md");if(modal)modal.remove();
+  let fb=(S.job&&S.job.b)?JSON.parse(JSON.stringify(S.job)):(S.famBiz?JSON.parse(JSON.stringify(S.famBiz.biz)):null);
   let k=S.kids[i],p=S,a=p.y-k.by,e=Math.floor(k.edu),inh=Math.round(NW(p)*(k.rel>=50?.9:.45)),q=k.q;LIN.gen++;
   S=Object.assign({},p,{
     a,g:k.g,nm:k.n,
     w:cl(Math.round(30+q*.4+e*3)),h:cl(65+R(25)),l:30+R(60),s:cl(Math.round(35+q*.3+k.rel*.2)),
-    fm:null,m:a>=16?inh:0,f:inh>8000?2:inh>2000?1:0,c:0,k:0,ar:0,sc:e*2,
+    fm:null,famBiz:null,m:a>=16?inh:0,f:inh>8000?2:inh>2000?1:0,c:0,k:0,ar:0,sc:e*2,
     dr:a>=12&&e<2?1:0,mu:a>=17&&e>=3?1:0,mk:Math.min(580,200+e*40),ef:e*2,
     mf:(a>=17&&e==2)?1:0,rr:0,vr:0,trips:0,st:R(2)?"s":"a",uni:0,schol:0,scholLeft:0,
     deg:a>=22&&e>=6?1+R(11):0,mj:0,uy:0,mar:k.kidMar?1:0,ma:k.kidMar?Math.max(18,a-1):0,sr:50,role:"",job:null,lastJob:null,lang:0,
@@ -2217,6 +2218,7 @@ function hr(i){
     gen:LIN.gen,sk:R(3),sys:k.by<2012?10:12,rgm:""
   });
   syncDoctorTitle();
+  if(fb)famBizReceive(fb,a);
   sfx("levelup");lg(`🪷 ${dispName(S.nm)} အဖြစ် ဆက်ကစားပြီ - မျိုးဆက် ${BN(S.gen)}`,"y");lg(`အသက် ${BN(a)} · အမွေ ${K(inh)} ရရှိတယ်။`);TB=0;SH="daily";SIT="info";view();
 }
 
@@ -2764,14 +2766,14 @@ function jobYear(){
     let o=j.ops, tier=o.priceTier||1;
     let demandBoost=(tier===0?0.12:tier===2?-0.10:0);
     let priceMult=(tier===0?0.85:tier===2?1.25:1.0);
-    let chance=Math.max(18,Math.min(86,44+S.w*.2+S.s*.18+skillLevel("trade")*3+o.quality*2.5+o.marketing*2+o.staff*2+(o.reputation||0)*2.5+demandBoost*100-(S.y>=2021&&S.y<2030?10:0)-(o.stock<=0?22:0)));
+    let chance=Math.max(28,Math.min(92,54+S.w*.2+S.s*.18+skillLevel("trade")*3+o.quality*2.5+o.marketing*2+o.staff*2+(o.reputation||0)*2.5+demandBoost*100-(S.y>=2021&&S.y<2030?10:0)-(o.stock<=0?22:0)));
     let win=R(100)<chance;
-    let baseMargin=win?(0.18+(R(35)/100)+o.quality*0.03+o.marketing*0.015+o.staff*0.015+skillLevel("trade")*0.015+(o.stock>0?0.05:-0.12)):-(0.22+R(18)/100);
+    let baseMargin=win?(0.54+(R(45)/100)+o.quality*0.04+o.marketing*0.025+o.staff*0.02+skillLevel("trade")*0.02+(o.stock>0?0.08:-0.25)):-(0.08+R(14)/100);
     let v=+(j.cap*baseMargin*priceMult).toFixed(3);
     if(o.stock>0)o.stock=Math.max(0,o.stock-1);
-    if(o.staff>0)v=+(v-o.staff*j.cap*0.03).toFixed(3);
+    if(o.staff>0)v=+(v-o.staff*j.cap*0.015).toFixed(3);
     mv(v,v>0?"လုပ်ငန်းအမြတ်":"လုပ်ငန်းအရှုံး",v>0?"လုပ်ငန်းအမြတ်":"လုပ်ငန်းရင်းနှီးမြှုပ်နှံ");
-    j.pf=+((j.pf||0)+v).toFixed(3);
+    j.pf=+((j.pf||0)+v).toFixed(3);if(v>0)j.cap=+(j.cap+v*0.12).toFixed(3);
     j.lossStreak=v<0?(j.lossStreak||0)+1:0;
     j.mgmt=bizManagement(j);let bl=findBizLoan();
     if(bl&&v>0&&j.mgmt>=55){
@@ -3239,7 +3241,8 @@ function stage3BusinessUI(){
     <button class="secondary" onclick="stage3Biz('launch')" ${S.T<=0||o.stock<=0?"disabled":""}>🚀 အထူးရောင်းအားလှုပ်ရှားမှု စမယ်</button>
     <div class="c"><b>💡 လုပ်ငန်းအကြံပြုချက်</b><br><small>ကုန်ပစ္စည်းမရှိရင် ရောင်းအားကျနိုင်တယ်။ အရည်အသွေးနဲ့ ဝန်ဆောင်မှုက ဖောက်သည်ယုံကြည်မှုကို တိုးစေတယ်။ ကြော်ငြာအလွန်အကျွံလုပ်ခြင်းထက် အရည်အသွေးနဲ့ ဈေးကွက်ကို ညီမျှအောင် စီမံပါ။</small></div>`;
 }
-function stage3BusinessUI(){
+function stage3BusinessUI(){return famBizCardUI()+stage3BusinessUI_()}
+function stage3BusinessUI_(){
   ensureGameplayState();let j=S.job;
   if(!j||!j.b){
     let employed=!!j;
@@ -3899,6 +3902,48 @@ function fixActEmoji(){
   ACT.forEach(c=>c[2].forEach(x=>{if(!has.test(x[0])){let m=MAP.find(r=>r[0].test(x[0]));x[0]=(m?m[1]:c[0])+" "+x[0]}}));
 }
 
+
+/* ---- family business inheritance (heirs receive the business; under-18 heirs get it at 18) ---- */
+function bizHint(k){
+  let has=(S.job&&S.job.b)||S.famBiz;if(!has)return "";
+  return (S.y-k.by)>=18?" · 🏪 လုပ်ငန်းပါ ဆက်ခံမယ်":" · 🏪 ၁၈ နှစ်ပြည့်မှ လုပ်ငန်းဆက်ခံမယ်";
+}
+function famBizReceive(fb,a){
+  fb.lossStreak=0;fb.pf=0;fb.heir=(fb.heir||0)+1;
+  let base=fb.n.split(" - ")[0];
+  if(a>=18){S.job=fb;S.co=[];S.famBiz=null;sfx("levelup");lg(`🏪 မိသားစုလုပ်ငန်း <b>${base}</b> ကို အမွေဆက်ခံလိုက်ပြီ။ ကိုယ်တိုင် ဆက်လုပ်နိုင်ပြီ။`)}
+  else{S.famBiz={biz:fb,mode:"mgr",asked:0};lg(`🏪 မိသားစုလုပ်ငန်း <b>${base}</b> ကို အသက် ၁၈ ပြည့်မှ ဆက်ခံရမယ် (${BN(18-a)} နှစ်အကြာ)။ အဲ့ဒီအထိ ဆွေမျိုးတစ်ဦးက စီမံပေးပြီး အမြတ်ဝေစု ပေးမယ်။`)}
+}
+function famBizYear(){
+  let f=S&&S.famBiz;if(!f)return;let b=f.biz;
+  if(f.mode==="mgr"){
+    let win=R(100)<68,v=+(b.cap*(win?(0.30+R(25)/100):-(0.04+R(6)/100))).toFixed(3);
+    if(v>0)b.cap=+(b.cap+v*0.12).toFixed(3);
+    let share=v>0?+(v*0.4).toFixed(3):0;
+    if(share>0){mv(share,"မိသားစုလုပ်ငန်း အမြတ်ဝေစု");lg(`🏪 မိသားစုလုပ်ငန်းကနေ အမြတ်ဝေစု ${K(share)} ရရှိတယ်။`)}
+    else lg("🏪 မိသားစုလုပ်ငန်း ဒီနှစ် အမြတ်မရဘူး။ ဆွေမျိုးက ဆက်စီမံနေတယ်။");
+  }
+  if(S.a>=18&&!f.asked){f.asked=1;f.pending=1}
+}
+function famBizChoice(){
+  let b=S.famBiz.biz,base=b.n.split(" - ")[0];
+  sheet(`<b>🏪 မိသားစုလုပ်ငန်း - ${base}</b><small>အသက် ၁၈ ပြည့်ပြီ။ မိသားစုလုပ်ငန်းကို ဘယ်လိုလုပ်မလဲ?</small>`+
+    `<button class="pri" onclick="famBizPick('take')">🏪 ကိုယ်တိုင် ဆက်ခံမယ်<small>လက်ရှိအလုပ်ရှိရင် ထွက်ရမယ်။ အမြတ်အားလုံး ကိုယ့်ဆီ။</small></button>`+
+    `<button onclick="famBizPick('keep')">👔 မန်နေဂျာနဲ့ပဲ ဆက်ထားမယ်<small>အမြတ်ဝေစု ၄၀% ရမယ်။ နောက်မှ ပြန်ယူလို့ရတယ်။</small></button>`+
+    `<button onclick="famBizPick('sell')">💰 ရောင်းမယ်<small>${K(Math.round(b.cap*1.6*1000)/1000)} ရမယ်။</small></button>`);
+}
+function famBizPick(k){
+  let m=document.getElementById("md");if(m)m.remove();let f=S.famBiz;if(!f)return;let b=f.biz,base=b.n.split(" - ")[0];
+  if(k==="take"){if(S.job&&!S.job.b)S.lastJob=S.job;S.job=b;S.co=[];S.famBiz=null;sfx("levelup");lg(`🏪 <b>${base}</b> ကို ကိုယ်တိုင် ဆက်ခံလိုက်ပြီ။ ဒီကနေစပြီး မိသားစုလုပ်ငန်းကို ကိုယ်တိုင်စီမံရမယ်။`)}
+  else if(k==="sell"){let v=Math.round(b.cap*1.6*1000)/1000;mv(v,"မိသားစုလုပ်ငန်း ရောင်းချ");S.famBiz=null;lg(`💰 <b>${base}</b> ကို ရောင်းလိုက်ပြီး ${K(v)} ရရှိတယ်။`)}
+  else{f.mode="mgr";f.asked=1;lg(`👔 <b>${base}</b> ကို မန်နေဂျာနဲ့ပဲ ဆက်ထားမယ်။ နောက်မှ ပြန်ယူလို့ရတယ်။`)}
+  view();
+}
+function famBizCardUI(){
+  let f=S.famBiz;if(!f)return "";let b=f.biz,base=b.n.split(" - ")[0];
+  return `<div class="c"><b>🏪 မိသားစုလုပ်ငန်း - ${base}</b><small>${S.a<18?`အသက် ၁၈ ပြည့်ရင် ဆက်ခံရမယ် (${BN(18-S.a)} နှစ်လိုသေးတယ်)။ အဲ့ဒီအထိ ဆွေမျိုးက စီမံပေးနေပြီး အမြတ်ဝေစု ၄၀% ရမယ်။`:"မန်နေဂျာက စီမံနေပြီး အမြတ်ဝေစု ၄၀% ရနေတယ်။"}</small>${S.a>=18?`<button class="pri" onclick="famBizPick('take')">🏪 ကိုယ်တိုင် ပြန်ယူမယ်</button><button onclick="famBizPick('sell')">💰 ရောင်းမယ်</button>`:""}</div>`;
+}
+
 try{fixActEmoji()}catch(e){}
 
 /* ============================================================
@@ -4061,12 +4106,14 @@ try{fixActEmoji()}catch(e){}
       while ((n = w.nextNode())) { if (n.nodeValue.trim()) { var g = graphemes(n.nodeValue); parts.push({ n: n, g: g, full: n.nodeValue }); n.nodeValue = ""; } }
     });
     if (!parts.length) { rows.forEach(function (r) { r.classList.remove("hold"); popChips(r); }); return; }
-    var total = parts.reduce(function (a, p) { return a + p.g.length; }, 0), per = total > 260 ? 3 : total > 120 ? 2 : 1;
+    var total = parts.reduce(function (a, p) { return a + p.g.length; }, 0), per = Math.max(1, Math.ceil(total / 70));
     var pi = 0, gi = 0, timer = null, ct = $("#ct");
-    var last = rows[rows.length - 1]; last.classList.add("tw-cursor");
+    var last = rows[rows.length - 1]; last.classList.add("tw-cursor"); tw.user = false;
+    function userMoved() { tw.user = true; }
+    if (ct) { ct.addEventListener("wheel", userMoved, { passive: true, once: true }); ct.addEventListener("touchmove", userMoved, { passive: true, once: true }); }
     function done() {
       clearInterval(timer); rows.forEach(function (r) { r.classList.remove("hold"); popChips(r); }); parts.forEach(function (p) { p.n.nodeValue = p.full; }); last.classList.remove("tw-cursor");
-      tw.running = false; tw.finish = null; if (ct) ct.removeEventListener("click", skip, true);
+      tw.running = false; tw.finish = null; if (ct) { ct.removeEventListener("click", skip, true); if (!tw.user) ct.scrollTop = ct.scrollHeight; }
     }
     function skip() { done(); }
     tw.running = true; tw.finish = done; if (ct) ct.addEventListener("click", skip, true);
@@ -4077,8 +4124,8 @@ try{fixActEmoji()}catch(e){}
         if (gi >= p.g.length) { pi++; gi = 0; }
       }
       SE.tick();
-      if (!parts[pi]) done(); else if (ct && ct.scrollHeight - ct.scrollTop - ct.clientHeight < 140) ct.scrollTop = ct.scrollHeight;
-    }, 24);
+      if (!parts[pi]) done(); else if (ct && !tw.user) ct.scrollTop = ct.scrollHeight;
+    }, 16);
   }
 
 
@@ -4171,6 +4218,7 @@ try{fixActEmoji()}catch(e){}
       b.classList.add("mr");
       b.innerHTML = "<span class='ti'>" + m[1] + "</span><span class='tl'>" + rest + "</span>" + (chev ? "<span class='chev'>\u203A</span>" : "");
     });
+    if (!inStory || ct.dataset.tab === "0") { var ys = ct.querySelectorAll(":scope > .y.yh"), lastY = ys[ys.length - 1]; [].forEach.call(ct.children, function (r) { var before = lastY && (lastY.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_PRECEDING); r.classList && r.classList.toggle("old", !!(inStory && before && r !== lastY)); }); }
     [].forEach.call(ct.children, function (r) {
       if (r.classList && r.classList.contains("c") && r.children.length === 1 && r.firstElementChild.tagName === "B" && r.textContent.trim() === r.firstElementChild.textContent.trim()) r.classList.add("sec");
     });
@@ -4193,6 +4241,11 @@ try{fixActEmoji()}catch(e){}
   };
   window.tutStart = function () { window.tutStep(0); };
   var tutTimer = 0;
+  function famBizPrompt() {
+    var G = gameS(); if (!G || !G.famBiz || !G.famBiz.pending || G.ev || G.jail || G.hosp || G.mhosp || G.end) return;
+    if (document.getElementById("md")) return;
+    setTimeout(function () { var H = gameS(); if (H && H.famBiz && H.famBiz.pending && !H.ev && !document.getElementById("md")) { H.famBiz.pending = 0; window.famBizChoice(); } }, 900);
+  }
   function maybeTutorial() {
     if (tutSeen() || tutTimer) return;
     tutTimer = setTimeout(function () {
@@ -4242,9 +4295,10 @@ try{fixActEmoji()}catch(e){}
     return "<div class='c about'><b>ℹ️ ဂိမ်းအကြောင်း</b><small>ငါ့ဘဝ - မြန်မာ · ဗားရှင်း ၂.၀<br>ဤဂိမ်းကို မြန်မာပြည်သူတို့၏ မျှော်လင့်ချက်အတွက် <b>Peter</b> က ဖန်တီးထားပါသည်။<br><span class='en'>Developed by Peter, for the hope of Myanmar citizens.</span></small><button onclick='inst()'>📲 ဖုန်းထဲ ထည့်သွင်းမယ် ›</button></div>";
   };
   prefLoad(); prefApply();
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#st .b"); if (b) { var s = b.querySelector("span"), m = b.querySelector("em"); if (s && m) window.alert(s.textContent.trim() + " " + m.textContent.trim()); } });
   function onCt() {
     if (tw.finish) tw.finish();
-    var ct = $("#ct"); if (ct) { decorate(ct); menuize(ct); maybeTutorial(); [].forEach.call(ct.querySelectorAll(":scope > .n"), function (r, i) { r.style.setProperty("--i", i); }); } if (!ct || RM()) return;
+    var ct = $("#ct"); if (ct) { decorate(ct); menuize(ct); maybeTutorial(); famBizPrompt(); if (String(typeof TB !== "undefined" ? TB : "") === "0") ct.scrollTop = ct.scrollHeight; [].forEach.call(ct.querySelectorAll(":scope > .n"), function (r, i) { r.style.setProperty("--i", i); }); } if (!ct || RM()) return;
     var on = $("#tb .main-tab.on"), tab0 = on && on === $("#tb").children[0];
     if (!tab0) return;
     var rows = [].slice.call(ct.querySelectorAll(":scope > .n")).slice(-5);

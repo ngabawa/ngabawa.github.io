@@ -688,6 +688,7 @@ const QUICK_ACTS=[
   ["🍚 ရိုးရိုးစားမယ်",{h:1,m:-100}]
 ];
 function goTab(i){
+  if(typeof S!=="undefined"&&S&&TAB_LOCK[i]&&S.a<TAB_LOCK[i]){alert("🔒 အသက် "+BN(TAB_LOCK[i])+" နှစ်ပြည့်မှ ဖွင့်လို့ရမယ်");return}
   TB=i;AM=-1;LS=-1;TV="";ED="";AV="main";WK="career";
   if(i===1)SIT="info";
   if(i===2)SH="daily";
@@ -699,7 +700,7 @@ function setAV(v){AV=v;AM=-1;SH=v}
 function setSit(v){SIT=v;AM=-1;LS=-1;TV="";ED="";TB=1;view(1)}
 function setSH(v){SH=v;AM=-1;LS=-1;TB=2;view(1)}
 function subTabs(items,active,setter,cls=""){
-  return `<div class="subtab-wrap"><div class="subtabs ${cls}">`+items.map(x=>`<button class="${active===x[0]?"on":""}" onclick="${setter}('${x[0]}')">${x[1]}</button>`).join("")+`</div></div>`;
+  return `<div class="subtab-wrap"><div class="subtabs ${cls}">`+items.filter(x=>subOpen(setter,x[0])).map(x=>`<button class="${active===x[0]?"on":""}" onclick="${setter}('${x[0]}')">${x[1]}</button>`).join("")+`</div></div>`;
 }
 function lifeUI(){return feed()}
 const SIT_TABS=[
@@ -1087,7 +1088,7 @@ function feed(){
   if(S.end){
     h+=obituaryCard()+shareBar()+heirButtons();
   }else if(S.ev){
-    h+=`<div class="c n"><b>${S.ev.t}</b></div>`+S.ev.o.map((x,i)=>`<button onclick="pk(${i})">${x[0]}</button>`).join("");
+    h+=`<div class="c n"><b>${S.ev.t}</b></div>`+S.ev.o.map((x,i)=>`<button onclick="pk(${i})">${optHtml(x[0],x[1])}</button>`).join("");
   }
   return h;
 }
@@ -1289,7 +1290,7 @@ function acts(){
     if(x[3]&&S.y<x[3])return "";
     let free=(AM==7&&j<=6);
     let dis=(!free&&S.T<=0)?"disabled":"";
-    return `<button ${dis} onclick="use(ACT[${AM}][2][${j}][1],ACT[${AM}][2][${j}][0],${free})">${x[0]}${free?'<small class="req">လှုပ်ရှားမှု အမှတ် မကုန်ပါ</small>':""}</button>`;
+    return `<button ${dis} onclick="use(ACT[${AM}][2][${j}][1],ACT[${AM}][2][${j}][0],${free})">${x[0]}${fxPreview(x[1])}${free?'<small class="req">လှုပ်ရှားမှု အမှတ် မကုန်ပါ</small>':""}</button>`;
   }).join("");
 }
 
@@ -2115,7 +2116,7 @@ function next(){
     setTimeout(()=>sfx(funEv?"funny":"event"),240);
     showDecisionPopup("📢 ဒီနှစ် ဖြစ်ရပ်",
       `<b>${S.ev.t}</b><br><br><small>ဒီ popup ထဲကနေပဲ ရွေးချယ်စရာကို နှိပ်ပြီး ဘဝကို ဆက်လို့ရပါတယ်။</small>`,
-      S.ev.o.map(x=>x[0]),"pk");
+      S.ev.o.map(x=>optHtml(x[0],x[1])),"pk");
   }
   if(!S.ev)lg("ဒီနှစ်တော့ အေးအေးဆေးဆေး ကုန်ဆုံးသွားတယ်။");view();
 }
@@ -2198,7 +2199,7 @@ function hr(i){
   S=Object.assign({},p,{
     a,g:k.g,nm:k.n,
     w:cl(Math.round(30+q*.4+e*3)),h:cl(65+R(25)),l:30+R(60),s:cl(Math.round(35+q*.3+k.rel*.2)),
-    fm:null,famBiz:null,m:a>=16?inh:0,f:inh>8000?2:inh>2000?1:0,c:0,k:0,ar:0,sc:e*2,
+    fm:null,famBiz:null,unl:null,m:a>=16?inh:0,f:inh>8000?2:inh>2000?1:0,c:0,k:0,ar:0,sc:e*2,
     dr:a>=12&&e<2?1:0,mu:a>=17&&e>=3?1:0,mk:Math.min(580,200+e*40),ef:e*2,
     mf:(a>=17&&e==2)?1:0,rr:0,vr:0,trips:0,st:R(2)?"s":"a",uni:0,schol:0,scholLeft:0,
     deg:a>=22&&e>=6?1+R(11):0,mj:0,uy:0,mar:k.kidMar?1:0,ma:k.kidMar?Math.max(18,a-1):0,sr:50,role:"",job:null,lastJob:null,lang:0,
@@ -3450,7 +3451,7 @@ function triggerArrest(kind,label){
   if(ev&&ev.o.length>1){
     showDecisionPopup("🚓 ဖမ်းဆီးခံလိုက်ရပြီ",
       `<b>${ev.t}</b><br><br><small>ဒီ popup ထဲကနေပဲ တရားရုံးမှာ ဘယ်လို ရင်ဆိုင်မလဲ ရွေးပါ။</small>`,
-      ev.o.map(x=>x[0]),"pk");
+      ev.o.map(x=>optHtml(x[0],x[1])),"pk");
   }
   view();
   return ev;
@@ -3944,6 +3945,44 @@ function famBizCardUI(){
   return `<div class="c"><b>🏪 မိသားစုလုပ်ငန်း - ${base}</b><small>${S.a<18?`အသက် ၁၈ ပြည့်ရင် ဆက်ခံရမယ် (${BN(18-S.a)} နှစ်လိုသေးတယ်)။ အဲ့ဒီအထိ ဆွေမျိုးက စီမံပေးနေပြီး အမြတ်ဝေစု ၄၀% ရမယ်။`:"မန်နေဂျာက စီမံနေပြီး အမြတ်ဝေစု ၄၀% ရနေတယ်။"}</small>${S.a>=18?`<button class="pri" onclick="famBizPick('take')">🏪 ကိုယ်တိုင် ပြန်ယူမယ်</button><button onclick="famBizPick('sell')">💰 ရောင်းမယ်</button>`:""}</div>`;
 }
 
+
+/* ---- 1 · see the result before you tap ---- */
+const FXI={h:"❤️",w:"💡",s:"😊",l:"✨",m:"💰",f:"🪷"};
+function fxSigns(fx){
+  try{
+    let acc={};
+    const add=o=>Object.keys(o).forEach(k=>{if(o[k]){acc[k]=acc[k]||{};acc[k][o[k]>0?"p":"n"]=1}});
+    if(fx&&typeof fx==="object"){add(fx);return acc}
+    if(typeof fx==="function"){
+      let all=fx.toString().match(/\{(?:\s*[a-z]{1,2}\s*:\s*-?\d+(?:\.\d+)?\s*,?)+\}/g)||[];
+      all.forEach(l=>add(Function("return "+l)()));
+      return all.length?acc:null;
+    }
+  }catch(e){}
+  return null;
+}
+function fxPreview(fx){
+  let a=fxSigns(fx),src=typeof fx==="function"?fx.toString():"",h="";
+  if(a)Object.keys(FXI).forEach(k=>{let s=a[k];if(!s)return;let up=s.p&&!s.n,dn=s.n&&!s.p;h+=`<i class="${up?"up":dn?"dn":"mix"}">${FXI[k]}${up?"↑":dn?"↓":"↕"}</i>`});
+  if(/\bR\(/.test(src))h+=`<i class="rnd">🎲</i>`;
+  if(/schedule\(/.test(src))h+=`<i class="later">⏳</i>`;
+  return h?`<small class="fxp">${h}</small>`:"";
+}
+function optHtml(label,fx){let p=fxPreview(fx);return p?`<span class="bt">${label}${p}</span>`:label}
+
+/* ---- 2 · features unlock as the character grows ---- */
+const TAB_LOCK={1:6,2:3};
+const SUB_LOCK={setSit:{edu:6,job:16,biz:18,abr:18},setSH:{home:12,grow:10,fun:6}};
+const UNLOCKS=[
+ [3,"⚡ လုပ်စရာ","စားသောက်၊ ကစားပြီး ကျန်းမာရေး တိုးအောင် လုပ်စရာတွေ ရွေးလို့ရပြီ။"],
+ [6,"🎒 ကျောင်း / အခြေအနေ","ကျောင်းတက်ရမယ့် အရွယ်ရောက်ပြီ။ “အခြေအနေ” တက်ဘ်မှာ ပညာရေးကို ကြည့်ပါ။"],
+ [10,"🎯 တိုးတက်ရေး","ကျွမ်းကျင်မှုတွေ လေ့ကျင့်လို့ရပြီ။"],
+ [12,"🏠 နေအိမ်","နေအိမ်ပြင်ဆင်ခြင်း၊ လိုက်ဖ်စတိုင် ရွေးလို့ရပြီ။"],
+ [16,"💼 အလုပ်","အလုပ်လျှောက်လို့ရပြီ။ လစာနဲ့ ငွေရှာတာ စပါပြီ။"],
+ [18,"🏪 လုပ်ငန်း / ✈️ နိုင်ငံခြား","ကိုယ်ပိုင်လုပ်ငန်းနဲ့ နိုင်ငံခြားခရီးကို စဉ်းစားလို့ရပြီ။"]
+];
+function subOpen(setter,k){return !S||S.a>=((SUB_LOCK[setter]||{})[k]||0)}
+
 try{fixActEmoji()}catch(e){}
 
 /* ============================================================
@@ -4071,9 +4110,16 @@ try{fixActEmoji()}catch(e){}
     [].forEach.call(dock.querySelectorAll(".pd-tab"), function (b) { var a = +b.dataset.s === slot; b.classList.toggle("on", a); b.setAttribute("aria-current", a ? "page" : "false"); });
     var info = dk && $(".dk-info", dk);
     if (info) { $(".pd-info b", dock).textContent = (info.querySelector("b") || {}).textContent || ""; $(".pd-info small", dock).textContent = (info.querySelector("small") || {}).textContent || ""; }
-    var ag = dk && $(".ag", dk), hero = $("#pd-age");
+    var ag = dk && $(".ag", dk), hero = $("#pd-age"), G = gameS();
     if (!busy) { hero.disabled = !ag || ag.disabled; }
     hero.classList.toggle("ready", !hero.disabled);
+    [].forEach.call(dock.querySelectorAll(".pd-tab"), function (b) { var need = typeof TAB_LOCK !== "undefined" ? TAB_LOCK[+b.dataset.t] : 0; b.classList.toggle("locked", !!(need && G && G.a < need)); });
+    var ib = $(".pd-info b", dock), is = $(".pd-info small", dock), hb = hero.querySelector("b"), hs = hero.querySelector("small");
+    if (ib) ib.textContent = ib.textContent.replace("လှုပ်ရှားမှု", "လုပ်စရာ");
+    var wait = G && (G.ev || document.getElementById("md"));
+    if (hb && hs && !busy) { hb.textContent = wait ? "\uD83D\uDC46" : "+၁"; hs.textContent = wait ? "အရင်ရွေးပါ" : "နှစ်"; }
+    if (is && G) is.textContent = G.ev ? "\uD83D\uDC46 ရွေးစရာ ရှိတယ် - အရင်ရွေးပါ" : (G.T > 0 ? "လုပ်စရာ ကျန်သေးတယ် (မလုပ်လည်း +၁ နှိပ်လို့ရတယ်)" : "လုပ်စရာ ကုန်ပြီ - +၁ နှိပ်ပါ");
+
   }
   var syncQ = 0; function qsync() { cancelAnimationFrame(syncQ); syncQ = requestAnimationFrame(sync); }
 
@@ -4296,9 +4342,14 @@ try{fixActEmoji()}catch(e){}
   };
   prefLoad(); prefApply();
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#st .b"); if (b) { var s = b.querySelector("span"), m = b.querySelector("em"); if (s && m) window.alert(s.textContent.trim() + " " + m.textContent.trim()); } });
+  function checkUnlocks() {
+    var G = gameS(); if (!G || G.end || typeof UNLOCKS === "undefined") return;
+    if (!G.unl) { G.unl = UNLOCKS.filter(function (u) { return G.a > 2 && u[0] <= G.a; }).map(function (u) { return u[0]; }); return; }
+    UNLOCKS.forEach(function (u) { if (G.a >= u[0] && G.unl.indexOf(u[0]) < 0) { G.unl.push(u[0]); bigToast("unl", "\uD83D\uDD13", "ဖွင့်ပြီ - " + u[1], u[2], 5600); SE.play("good"); } });
+  }
   function onCt() {
     if (tw.finish) tw.finish();
-    var ct = $("#ct"); if (ct) { decorate(ct); menuize(ct); maybeTutorial(); famBizPrompt(); if (String(typeof TB !== "undefined" ? TB : "") === "0") ct.scrollTop = ct.scrollHeight; [].forEach.call(ct.querySelectorAll(":scope > .n"), function (r, i) { r.style.setProperty("--i", i); }); } if (!ct || RM()) return;
+    var ct = $("#ct"); if (ct) { decorate(ct); menuize(ct); maybeTutorial(); famBizPrompt(); checkUnlocks(); sync(); if (String(typeof TB !== "undefined" ? TB : "") === "0") ct.scrollTop = ct.scrollHeight; [].forEach.call(ct.querySelectorAll(":scope > .n"), function (r, i) { r.style.setProperty("--i", i); }); } if (!ct || RM()) return;
     var on = $("#tb .main-tab.on"), tab0 = on && on === $("#tb").children[0];
     if (!tab0) return;
     var rows = [].slice.call(ct.querySelectorAll(":scope > .n")).slice(-5);

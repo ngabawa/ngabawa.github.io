@@ -1405,3 +1405,18 @@ input, textarea, select, #ct .tut p, #md .funeral-card p { -webkit-user-select: 
 #md .c > b:first-child { font-size: 1.15rem; margin-bottom: 0.2rem; }
 #md .sh:has(.decision-actions) .c small, #md .sh:has(> .c.r) > small { display: none; }
 #md .sh { padding-top: 0.6rem; }
+
+/* ==========================================================================
+   Step 18 · result previews, locked features, clearer age button
+   ========================================================================== */
+.fxp { display: flex; flex-wrap: wrap; gap: 0.125rem 0.625rem; margin-top: 0.125rem; font-size: 0.875rem; font-weight: 700; line-height: 1.5; }
+.fxp i { font-style: normal; white-space: nowrap; } .fxp .up { color: var(--jade-dk); } .fxp .dn { color: var(--red); }
+.fxp .rnd, .fxp .later { color: var(--ink-soft); }
+.bt { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; text-align: left; }
+#ct button.mr .tl .fxp, #ct button .fxp { font-size: 0.875rem; font-weight: 700; color: inherit; }
+#ct button.mr .tl small.fxp { margin-top: 0.125rem; }
+#pdock .pd-tab.locked { opacity: .45; filter: grayscale(1); position: relative; }
+#pdock .pd-tab.locked::after { content: "🔒"; position: absolute; top: 0.125rem; right: 22%; font-size: 0.75rem; }
+.atoast.unl { box-shadow: var(--glass-shadow), 0 0 0 0.125rem rgba(var(--jade-rgb), .65); }
+.atoast.unl i { background: linear-gradient(145deg, var(--pri-a), var(--pri-b)); box-shadow: 0 0.25rem 0.625rem rgba(var(--pri-rgb), .35); }
+.fxp .mix { color: var(--ink-soft); }
